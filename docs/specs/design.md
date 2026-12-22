@@ -7,15 +7,15 @@
 
 | Typed | Does |
 | --- | --- |
-| `1`, `2`, `3` | Picks a contract from the list |
+| `1`, `2`, `3` | Picks a contract, from the list only |
 | `m frappe`, `h tombé` | Places a card: `m` for the villain, `h` for the hero, then the move |
 | `retirer`, `retirer 4` | Takes back the last card, or every card from beat 4 |
 | `lancer` | Runs the match |
-| `aide` | Shows the moves of the hand and the commands |
-| `contrats` | Goes back to the list; the script in progress is lost |
+| `aide` | Shows the moves of the hand and the commands; on the list, the commands only |
+| `contrats` | Goes back to the list; no contract is picked any more, the script in progress is lost |
 | `quitter` | Leaves the game |
 
-Capital letters and accents are optional: `H TOMBE` works like `h tombé`.
+Capital letters and accents are optional: `H TOMBE` works like `h tombé`. An empty line is ignored.
 
 ## Screens
 
@@ -62,6 +62,8 @@ Cartes du méchant : frappe 2, projection 1, provocation 2, tombé 2
 | Comeback | Comeback : réservé au héros. Avec 3 de tension et le méchant debout, il le sonne, et toute la tension explose. |
 | Pin | Tombé : si l'autre est au sol. À 0 souffle, c'est fini. Sinon il se dégage et reprend 1 souffle. |
 
+One blank line separates the goal, the hands, the moves and each new screen.
+
 After the moves: `La tension monte quand le méchant domine. Un catcheur sonné ne peut que frapper ou faire un comeback.`
 
 ## Refusals
@@ -77,6 +79,7 @@ After the moves: `La tension monte quand le méchant domine. Un catcheur sonné 
 | Beats empty (REQ-12) | Il reste {n} temps à remplir. |
 | Script empty (REQ-43) | Le script est vide. |
 | Not understood (REQ-47) | Je n'ai pas compris. Commandes : … |
+| `1`, `2` or `3` while a contract is picked | Tu as déjà un contrat en cours. Tape « contrats » pour en changer. |
 
 ## Run
 

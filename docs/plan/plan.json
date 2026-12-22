@@ -65,9 +65,16 @@
         },
         {
           "id": "M1.5",
+          "message": "feat: check each card placed in a script",
+          "content": "Placement checks in `domain/` returning a tagged `Refusal` with a closed `reason` union (technical.md §4), in the order of REQ-42; the draft view without fervour. Public interface `startScript`, `placeCard`, `viewDraft` in `src/modules/match/index.ts` (technical.md §4). No terminal change: it comes with M1.10. REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-42, REQ-44, REQ-45; AC-04 to AC-10, AC-32, AC-33, AC-36.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); the AC tests go through `src/modules/match/index.ts` only",
+          "status": "todo"
+        },
+        {
+          "id": "M1.10",
           "message": "feat: build a script in the terminal",
-          "content": "Placement checks in `domain/` returning a tagged `Refusal` with a closed `reason` union (technical.md §4), in the order of REQ-42; the draft view without fervour. Public interface `startScript`, `placeCard`, `viewDraft` (technical.md §4). Terminal command `m|h <move>`, the view after each card of design.md › Screens (empty script and match over included), the refusal copy of design.md › Refusals. Taking back cards comes with M1.6. REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-42, REQ-44, REQ-45, REQ-47 (the script does not change); AC-04 to AC-10, AC-32, AC-33, AC-36, AC-38.",
-          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '1\\nh tombé\\nm frappe\\nh projection\\nquitter\\n' | pnpm -s play` prints « Script vide — 7 temps à remplir », « Impossible : le méchant doit être au sol. », then « Temps 1 sur 7 — Méchant : frappe », « Héros sonné (souffle 5) | Méchant debout (souffle 6) | Tension 1 », « Cartes du méchant : frappe 1, provocation 1 », then « Le héros est sonné : il ne peut que frapper ou faire un comeback. », and never « Ferveur » before a run",
+          "content": "Terminal command `m|h <move>`, the view after each card of design.md › Screens (empty script and match over included), the refusal copy of design.md › Refusals, accents and capitals optional. Aligns the M1.1 commands with design.md › Commands: `1` to `3` pick from the list only, `contrats` forgets the contract picked, `aide` on the list shows the commands only, an empty line is ignored, blank lines between blocks; this replaces the M1.1 decision to pick from any screen. Taking back cards comes with M1.6. REQ-05 to REQ-10 (copy), REQ-44, REQ-45, REQ-46, REQ-47 (the script does not change); AC-37, AC-38.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `printf '1\\nh tombé\\nm frappe\\nh projection\\nquitter\\n' | pnpm -s play` prints « Script vide — 7 temps à remplir », « Impossible : le méchant doit être au sol. », then « Temps 1 sur 7 — Méchant : frappe », « Héros sonné (souffle 5) | Méchant debout (souffle 6) | Tension 1 », « Cartes du méchant : frappe 1, provocation 1 », then « Le héros est sonné : il ne peut que frapper ou faire un comeback. », and never « Ferveur » before a run",
           "status": "todo"
         },
         {
