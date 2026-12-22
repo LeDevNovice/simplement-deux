@@ -1,0 +1,132 @@
+{
+  "plan": "docs/plan/plan.json",
+  "progressDir": "docs/plan/progress",
+  "planIdPattern": "M\\d+\\.\\d+",
+  "commitTypes": ["feat", "fix", "refactor", "test", "docs", "chore", "build", "ci", "perf", "revert"],
+  "requirements": {
+    "file": "docs/requirements.md",
+    "idPattern": "REQ-\\d{2,}"
+  },
+  "tests": {
+    "dirs": ["src", "tests", "e2e"],
+    "filePattern": "\\.(test|spec)\\.[cm]?[jt]sx?$",
+    "titlePattern": "\\b(?:describe|it|test)(?:\\.each\\([^)]*\\))?\\(\\s*([\"'`])(.*?)\\1",
+    "skipPatterns": [
+      "\\b(describe|it|test)\\.(only|skip|todo)\\b",
+      "\\b(xit|xdescribe|xtest|fit|fdescribe)\\(",
+      "\\.fails\\("
+    ],
+    "suppressPatterns": ["Stryker\\s+disable"]
+  },
+  "ownedPaths": [
+    "AGENTS.md",
+    "**/AGENTS.md",
+    "CLAUDE.md",
+    "harness.config.json",
+    ".agents/**",
+    ".claude/**",
+    ".codex/**",
+    ".cursor/**",
+    ".gemini/**",
+    ".githooks/**",
+    ".github/**",
+    ".devcontainer/**",
+    ".vscode/**",
+    "scripts/harness/**",
+    "docs/specs/**",
+    "docs/requirements.md",
+    "docs/adr/**",
+    "docs/harness/**",
+    "tsconfig.base.json",
+    "tsconfig.json",
+    "vitest.config.*",
+    ".oxlintrc.json",
+    ".dependency-cruiser.cjs",
+    "pnpm-workspace.yaml",
+    ".npmrc",
+    ".pnpmfile.*",
+    "stryker.config.*"
+  ],
+  "thresholds": {
+    "files": [
+      "tsconfig*.json",
+      "**/tsconfig*.json",
+      ".oxlintrc.json",
+      "vitest.config.*",
+      ".dependency-cruiser.cjs",
+      "stryker.config.*",
+      "package.json"
+    ],
+    "keywords": [
+      "strict",
+      "threshold",
+      "break",
+      "budget",
+      "maxSize",
+      "numRuns",
+      "noUnchecked",
+      "exactOptional",
+      "noImplicit",
+      "verbatimModuleSyntax",
+      "forbidden",
+      "severity",
+      "\"error\"",
+      "fail_under",
+      "coverage"
+    ]
+  },
+  "commands": {
+    "check": "pnpm -s exec tsc --noEmit && pnpm -s exec oxlint && pnpm -s exec prettier . --check && pnpm -s exec depcruise src --config .dependency-cruiser.cjs && pnpm -s exec vitest run",
+    "precommit": "pnpm -s exec prettier . --check && pnpm -s exec oxlint",
+    "mutate": "pnpm -s exec stryker run"
+  },
+  "forbiddenCommands": [],
+  "dependencies": {
+    "manifests": ["package.json", "**/package.json"]
+  },
+  "review": {
+    "zones": [
+      { "name": "data", "paths": ["**/migrations/**", "**/*.sql"], "tier": "high" },
+      { "name": "security", "paths": ["**/auth/**", "**/security/**"], "tier": "high" },
+      { "name": "infrastructure", "paths": ["infra/**", "**/*.tf", "**/Dockerfile*"], "tier": "high" }
+    ],
+    "lowPaths": ["docs/**", "**/*.md"],
+    "maxChangedLines": 400,
+    "ignoreForSize": ["pnpm-lock.yaml", "package-lock.json", "docs/plan/**"]
+  },
+  "lanes": {
+    "root": "../{repo}-lanes",
+    "branchPrefix": "lane/"
+  },
+  "events": {
+    "enabled": true
+  },
+  "sandbox": {
+    "readOnly": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "harness.config.json",
+      ".agents",
+      ".claude",
+      ".codex",
+      ".gemini",
+      ".githooks",
+      ".vscode",
+      ".devcontainer",
+      "scripts/harness"
+    ],
+    "allowlist": ".devcontainer/allowlist.txt",
+    "deniedHost": "example.com"
+  },
+  "runner": {
+    "harness": "claude-code",
+    "exec": ["devcontainer", "exec", "--workspace-folder", "."],
+    "maxLines": 3,
+    "sessionMinutes": 90,
+    "maxTurns": 300,
+    "weeklyReserve": 0.3,
+    "branchPrefix": "run/",
+    "prepare": "pnpm install --frozen-lockfile --prefer-offline --silent",
+    "mutatePaths": ["src/**/domain/**/*.ts", "src/shared-kernel/**/*.ts"]
+  }
+}

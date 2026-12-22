@@ -1,0 +1,191 @@
+# The agent harness — guide for the human
+
+This repository is built by coding agents, commit by commit, inside a harness that keeps them on the
+plan and stops them from cutting corners. You own the specifications, the plan and the harness; the
+agent owns the implementation of one plan line at a time. Instructions say what to do; the gates
+make sure it was not done badly.
+
+## Layers
+
+| Layer | Files | Role |
+| --- | --- | --- |
+| Instructions (advisory) | `AGENTS.md` + nested `AGENTS.md`, `CLAUDE.md` (imports it) | Short map loaded every session; the nearest file to the edited code wins |
+| Procedures (on demand) | `.agents/skills/*/SKILL.md` | Start a session, implement a line, decide, review, test requirements, close a milestone, run lanes, draft specs, draft a plan, audit the harness |
+| Sources of truth | `docs/specs/`, `docs/requirements.md`, `docs/adr/`, `CONTEXT.md` | What to build, in which words, under which decisions |
+| State | `docs/plan/plan.json`, `docs/plan/progress/`, git history | Where the work stands, carried from one fresh session to the next |
+| Gates (deterministic) | `.githooks/`, `scripts/harness/*.mjs`, CI | Refuse out-of-order commits, unplanned messages, deleted or skipped tests, uncovered requirements, edits to human-owned files, weakened thresholds |
+| Harness adapters | for claude-code (table below) | Inject the status at session start and refuse forbidden edits and commands before they happen |
+| Configuration | `harness.config.json` | Every rule the gates apply: owned paths, id patterns, test detection, thresholds, commands |
+
+## Commit 0
+
+```bash
+node scripts/harness/install.mjs          # activates .githooks, checks Node ≥ 22
+pnpm install
+node scripts/harness/verify.mjs           # must be green
+git add -A
+HARNESS_HUMAN=1 git commit -m "chore: add the agent harness" -m "From the craft-harness template."
+```
+
+`HARNESS_*` variables are yours alone. The agent hook refuses commands that set them and `AGENTS.md`
+forbids them; on a shared repository, branch protection plus `.github/CODEOWNERS` make owned files
+and the plan need your review. CI does not replay the per-commit rules (tests, thresholds, commit
+messages), so require a review on every pull request too.
+
+## Then
+
+1. Write `docs/specs/product.md`, `technical.md` (with ranked quality attributes) and
+   `docs/requirements.md`. The agent can draft them from your own material (brief, notes, research)
+   with skill `draft-specs`: every statement cites its source and the gaps come back as questions.
+   Then it can draft requirements and a plan with skill `plan-from-spec`. Both are proposals in
+   `docs/plan/proposals/` that you review and adopt.
+2. Adopt the plan of the first milestone, mark checkpoint A done:
+   `HARNESS_HUMAN=1 HARNESS_PLAN_EDIT=1 HARNESS_HUMAN_GATE=A git commit …`
+3. Start sessions. One session = one plan line, in a fresh context. Suggested first message:
+
+   > Apply skill `start-session`, then `implement-line` for the next plan line. One line only.
+   > Stop and report if a stop condition of AGENTS.md occurs.
+
+4. Review by risk, not commit by commit (below): apply the high-risk changes the agent stages, and
+   at each checkpoint read the evidence pack and answer its questions in `docs/plan/checkpoints/`.
+
+## Who reviews what
+
+Reading every agent commit with real attention does not scale, and approving diffs you have not
+really read is theatre. `node scripts/harness/risk.mjs` gives every change a tier, from
+`harness.config.json` › `review`, which is yours; no model decides it.
+
+| Tier | When | Who |
+| --- | --- | --- |
+| `high` | a file in a `review.zones` path (data, security, infrastructure by default); more than `maxChangedLines` (400) changed lines; a new dependency; the plan line declares `"risk": "high"` | **You apply it.** The guard refuses the agent's commit (`guard.high-risk`). The agent stages the change, writes the progress note with the reasons, and stops. Read the staged diff, then `HARNESS_HUMAN=1 git commit …` |
+| `normal` | anything else | The fresh-context reviewer at each commit, then you at the checkpoint, through *Understand this milestone* |
+| `low` | every file in `review.lowPaths` (docs) | The reviewer; at the checkpoint you check one, drawn at random |
+
+Ties go up: a false `high` costs you a review, a false `low` lets risk through. Set your zones in
+`docs/specs/technical.md` §6 before the first milestone. More than 400 lines is a signal to split
+the line, not to read faster. Skill `audit-harness` compares where problems actually landed with
+the zones.
+## Mutation testing
+
+`pnpm mutate` (`pnpm -s exec stryker run`) changes domain code one small way at a time (`<` into
+`<=`, a condition into `true`…) and runs the tests: a change that no test notices, a surviving
+mutant, is a missing test. `stryker.config.mjs` is yours: the scope (`mutate`: domain code and the
+shared kernel) and the floor (`thresholds.break`: 80) decide how strong the tests must be.
+
+- **The agent** runs it when a line changes domain code, turns each survivor on a line it changed
+  into a test, and reports a survivor it believes no test can kill (skill `implement-line`).
+- **An equivalent mutant** is yours to disable, with its reason:
+  `// Stryker disable next-line EqualityOperator: <= and < agree on integers below zero`, committed
+  with `HARNESS_ALLOW_TEST_CHANGE=1`. The guard refuses the comment from the agent
+  (`guard.mutant-disabled`).
+- **CI** runs a full run (`--force`) in the `mutation` job and fails under the floor; so does skill
+  `close-milestone`. Incremental runs reuse `reports/stryker-incremental.json`, but miss changes to
+  test builders, dependencies and configuration. When full runs get slow, restore that file with
+  `actions/cache` in CI and drop `--force`.
+- **TypeScript 7**: Stryker 10.1 reads `tsconfig.json` with the TypeScript 6 compiler API, which
+  TypeScript 7 no longer ships ([stryker-js#6111](https://github.com/stryker-mutator/stryker-js/issues/6111)).
+  `tsconfigFile` names a missing file to skip that step. Stryker 10.2 reads it without the compiler
+  API: when you upgrade, remove the line.
+
+
+## What the gates record
+
+Each refusal by a gate, and each `HARNESS_*` override that lifted a refusal, adds a line to a local
+journal inside `.git`. It is never committed, and the agent does not read it.
+`node scripts/harness/events.mjs` summarises it by rule: what each gate stopped, and what you had
+to override. Skill `audit-harness` reads it. See `events.md`.
+
+## Parallel lanes (optional)
+
+When several lines are independent, give them `dependsOn` and `touches` in the plan. Then ask the
+agent to apply skill `run-lanes`: one worktree and one fresh agent per lane, merged one at a time
+by `scripts/harness/lanes.mjs finish`, which re-runs every gate on the merged result. Most software
+work is not parallel; keep the plan sequential unless the lines touch disjoint parts of the code.
+
+## Sandbox
+
+Let an agent run without you only inside its sandbox, `.devcontainer/` (`security.md` › Sandbox):
+the agent reaches its model, sign-in and the package registry, nothing else, and cannot change the
+harness. Start it with the Dev Containers CLI, then check it:
+
+```sh
+GIT_AUTHOR_NAME="…" GIT_AUTHOR_EMAIL="…" devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . node scripts/harness/sandbox-check.mjs
+```
+
+- **Owned files are edited on the host.** Inside, they are read-only, whatever the gates say. Push
+  from the host too: no credential enters the sandbox.
+- **Windows.** Keep the project in the WSL2 file system (`~/…`, not `/mnt/c/…`), and run the CLI
+  from WSL. With Docker Desktop, turn on its WSL integration for your distribution; with Docker
+  Engine installed in WSL itself, nothing more is needed. Both give the internal network and the
+  read-only mounts the check expects.
+- **macOS and Linux.** Docker Desktop, OrbStack, Colima or Docker Engine ≥ 26 with Compose.
+
+## Run lines unattended
+
+`node scripts/harness/run.mjs` runs the next plan lines without you, one line per fresh session in
+the sandbox, and stops where you are needed (ADR-0020). It runs on your machine, never from an agent
+session, and works on a branch of its own, `run/<date>`; it never pushes.
+
+**Before.**
+- The sandbox works (`devcontainer up --workspace-folder .`), and you
+  have signed in to the harness there once (the sign-in stays in the sandbox's volume).
+- The plan is reviewed: the next lines are specified, their requirements written, the risky ones
+  marked `"risk": "high"`, a checkpoint where you want to look.
+- `node scripts/harness/run.mjs --dry-run` shows the preconditions, the lines it would run and where
+  it would stop. The run refuses to start unless the sandbox check passes, the hooks are active,
+  `verify.mjs` is green, the tree is clean and no line is in progress or blocked.
+
+**During: nothing.** Each session follows `AGENTS.md` as when you watch. The run ends on the first
+line that is not cleanly done, at a checkpoint, at `runner.maxLines` (3), or when the plan's weekly
+usage reaches `1 − runner.weeklyReserve` (Claude Code only: 30 % is kept for you). A usage limit ends
+it too: it never waits for a reset. Keep the machine awake; to start at night, use your scheduler,
+for example `0 22 * * 1-5 cd /path/to/project && node scripts/harness/run.mjs >> run.log 2>&1` in
+cron.
+
+**The morning after.** The report, and `node scripts/harness/events.mjs --runs` later, give each
+line's outcome, risk tier, duration, turns, tokens, cost estimate and mutation score, and why the
+run stopped.
+
+| Outcome | Meaning | You |
+| --- | --- | --- |
+| `done` | Committed with its progress note, tree clean, and the project check green on a clean checkout of the commit | Review by tier (*Who reviews what*), then `git switch main && git merge --ff-only run/<date>` |
+| `blocked` | The agent stopped on a stop condition and said why in `notes` | Read the note, fix the plan or the spec, unblock the line (`HARNESS_PLAN_EDIT=1`) |
+| `staged-high-risk` | The change waits in the index | Read it, then `HARNESS_HUMAN=1 git commit` |
+| `quota` | The harness hit a usage limit | Run again after the reset |
+| `failed` | Anything else: no commit, leftovers, another line touched, red checks, a timeout | Read the session (its id is in the report), then reset the branch or finish the line |
+
+Deleting the branch undoes the run. The caps live in `harness.config.json` › `runner`, which is
+yours: `maxLines`, `sessionMinutes`, `maxTurns`, `weeklyReserve`, `harness` (or `--harness`), and
+`exec`, the prefix that puts a command in the sandbox.
+
+## Harnesses
+
+| Harness | Reads | Enforcement before the commit |
+| --- | --- | --- |
+| Claude Code | `CLAUDE.md` → `AGENTS.md`, `.claude/skills` → `.agents/skills`, `.claude/agents/reviewer.md` | `.claude/settings.json` hooks |
+| Codex | `AGENTS.md`, `.agents/skills` | `.codex/hooks.json` (trust it once with `/hooks`) |
+| DeepSeek Harness | `AGENTS.md`, `.agents/skills` | none: git hooks and CI |
+| Cursor | `AGENTS.md`, `.agents/skills` | `.claude/settings.json` (third-party import, on by default) |
+| GitHub Copilot | `AGENTS.md`, `.agents/skills` | CLI: `.claude/settings.json`; cloud agent: git hooks, activated by `.github/workflows/copilot-setup-steps.yml` once it is on the default branch, and CI |
+| Gemini CLI | `AGENTS.md` through `.gemini/settings.json`, `.agents/skills` | `.gemini/settings.json` hooks (accept them once when Gemini asks) |
+
+Whatever the harness, the git hooks and CI are the authority. Harness hooks only fail earlier.
+
+## What stays yours
+
+| When | You | How |
+| --- | --- | --- |
+| A checkpoint line (`humanGate`) | Decide, then mark it done | `HARNESS_HUMAN=1 HARNESS_HUMAN_GATE=<letter> git commit …` |
+| A plan line is wrong or missing | Edit `plan.json` | `HARNESS_HUMAN=1 HARNESS_PLAN_EDIT=1 git commit …` |
+| A test must really change | Allow it for one commit | `HARNESS_ALLOW_TEST_CHANGE=1 git commit …` |
+| A high-risk change the agent staged | Read the staged diff and the progress note, then apply it | `HARNESS_HUMAN=1 git commit …` |
+| Specs, requirements, ADRs, harness | Edit them | `HARNESS_HUMAN=1 git commit …` |
+| Accounts, secrets, deploys, paid services | Always by hand | The agent stops and asks |
+| A new model or harness version | Ask for skill `audit-harness` | Remove what is no longer load-bearing, one component at a time |
+
+## Updating the harness
+
+This project was generated with Copier; `.copier-answers.yml` remembers the template version and
+your answers. `uvx copier update` brings improvements of the template into this project with a
+three-way merge that keeps your changes. Review the result like any human commit.

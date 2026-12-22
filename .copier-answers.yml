@@ -1,0 +1,14 @@
+# Changes here will be overwritten by Copier; do not edit by hand.
+_commit: v0.4.0
+_src_path: gh:LeDevNovice/craft-harness
+description: A puzzle game where you script a wrestling match whose winner is already
+    decided.
+harnesses:
+- claude-code
+owner: LeDevNovice
+plan_prefix: M
+profile: typescript
+project_name: Simplement deux
+project_slug: simplement-deux
+requirement_prefix: REQ
+sandbox: devcontainer

@@ -1,0 +1,11 @@
+# Hosts the sandbox may reach over HTTPS, one per line; a leading dot also allows subdomains.
+# Human-owned: adding a host widens what a hijacked agent can reach (docs/harness/security.md).
+# No code host is listed: the agent commits in the sandbox, the human pushes from outside.
+
+# Claude Code: model API, claude.ai and Console sign-in, token refresh.
+api.anthropic.com
+claude.ai
+platform.claude.com
+
+# Package registry, for pnpm install (the minimumReleaseAge and trustPolicy gates still apply).
+registry.npmjs.org
