@@ -183,6 +183,140 @@ describe("match machine", () => {
     });
   });
 
+  const toVillainDownAtStamina1 = [...toTension4, hero("comeback"), hero("finisher")];
+
+  it("REQ-27 AC-18 makes the down villain standing with 1 stamina more when the hero pins at stamina 1", () => {
+    expect(
+      aMatch()
+        .after(...toVillainDownAtStamina1)
+        .state(),
+    ).toMatchObject({ villain: { condition: "down", stamina: 1 }, fervour: 11 });
+    expect(
+      aMatch()
+        .after(...toVillainDownAtStamina1, hero("pin"))
+        .state(),
+    ).toMatchObject({ villain: { condition: "standing", stamina: 2 } });
+  });
+
+  it("REQ-28 AC-18 raises the fervour by 5 minus the stamina before the regain at the first near fall", () => {
+    expect(
+      aMatch()
+        .after(...toVillainDownAtStamina1, hero("pin"))
+        .state(),
+    ).toMatchObject({ tension: 0, fervour: 11 + (5 - 1) });
+  });
+
+  const toVillainDownAtStamina0 = [
+    ...toTension4,
+    hero("strike"),
+    hero("finisher"),
+    hero("pin"),
+    hero("strike"),
+    hero("slam"),
+  ];
+
+  it("REQ-24 AC-20 ends the match with the hero winning by pinfall when the hero pins at stamina 0", () => {
+    expect(
+      aMatch()
+        .after(...toVillainDownAtStamina0)
+        .state(),
+    ).toMatchObject({ villain: { condition: "down", stamina: 0 }, tension: 4, fervour: 10 });
+    expect(
+      aMatch()
+        .after(...toVillainDownAtStamina0, hero("pin"))
+        .state(),
+    ).toMatchObject({
+      hero: { condition: "standing" },
+      villain: { condition: "defeated", stamina: 0 },
+    });
+  });
+
+  const toHeroDownAtStamina0 = [
+    villain("strike"),
+    villain("finisher"),
+    villain("taunt"),
+    villain("strike"),
+    villain("slam"),
+  ];
+
+  it("REQ-24 AC-21 ends the match with the villain winning by pinfall when the villain pins at stamina 0", () => {
+    expect(
+      aMatch()
+        .after(...toHeroDownAtStamina0)
+        .state(),
+    ).toMatchObject({ hero: { condition: "down", stamina: 0 }, tension: 6, fervour: 3 });
+    expect(
+      aMatch()
+        .after(...toHeroDownAtStamina0, villain("pin"))
+        .state(),
+    ).toMatchObject({
+      hero: { condition: "defeated", stamina: 0 },
+      villain: { condition: "standing" },
+    });
+  });
+
+  it("REQ-25 AC-21 raises the fervour by 4, without the tension, when the villain wins by pinfall", () => {
+    expect(
+      aMatch()
+        .after(...toHeroDownAtStamina0, villain("pin"))
+        .state(),
+    ).toMatchObject({ tension: 6, fervour: 3 + 4 });
+  });
+
+  it("REQ-25 REQ-26 AC-20 raises the fervour by 4 and the remaining tension when the hero wins by pinfall", () => {
+    expect(
+      aMatch()
+        .after(...toVillainDownAtStamina0, hero("pin"))
+        .state(),
+    ).toMatchObject({ fervour: 10 + 4 + 4 });
+  });
+
+  const toTwoNearFalls = [
+    villain("strike"),
+    villain("slam"),
+    villain("pin"),
+    villain("strike"),
+    villain("slam"),
+    villain("pin"),
+  ];
+
+  it("REQ-28 REQ-29 AC-22 raises the fervour at the first two near falls, then lowers it by 3 at the third", () => {
+    expect(
+      aMatch()
+        .after(...toTwoNearFalls)
+        .state(),
+    ).toMatchObject({ hero: { condition: "standing", stamina: 2 }, fervour: 5 - 3 + (5 - 1) });
+    const toThirdNearFall = [...toTwoNearFalls, hero("strike"), hero("slam")];
+    expect(
+      aMatch()
+        .after(...toThirdNearFall)
+        .state(),
+    ).toMatchObject({ villain: { condition: "down", stamina: 3 }, fervour: 6 + 1 + 2 });
+    expect(
+      aMatch()
+        .after(...toThirdNearFall, hero("pin"))
+        .state(),
+    ).toMatchObject({ villain: { condition: "standing", stamina: 4 }, fervour: 9 - 3 });
+  });
+
+  it("REQ-24 REQ-25 AC-19 ends the comeback script with the hero winning at beat 9, fervour 22", () => {
+    const script = [
+      ...toTension4,
+      hero("comeback"),
+      hero("finisher"),
+      hero("pin"),
+      hero("strike"),
+      hero("slam"),
+      hero("pin"),
+    ];
+    expect(script).toHaveLength(9);
+    expect(
+      aMatch()
+        .after(...script)
+        .state(),
+    ).toMatchObject({ villain: { condition: "defeated" }, tension: 0, fervour: 22 });
+  });
+
   it("REQ-18 has no comeback for the villain", () => {
     expectTypeOf<{ type: "comeback"; wrestler: "villain" }>().not.toExtend<MatchEvent>();
   });
@@ -252,5 +386,46 @@ describe("match machine", () => {
     };
     explore(aMatch(), 4);
     expect(firstOutOfBounds).toBeUndefined();
+  });
+
+  it("REQ-30 keeps the fervour at 0 or above through every near fall of a 9-beat match", () => {
+    type State = ReturnType<ReturnType<typeof aMatch>["state"]>;
+    const moves = [
+      ...(["strike", "slam", "taunt", "finisher", "pin"] as const).flatMap((move) => [
+        hero(move),
+        villain(move),
+      ]),
+      hero("comeback"),
+    ];
+    // Who may act and on whom, from product.md §2.2 and §2.3: the placement checks come later.
+    const opponentMustBe: Record<MatchEvent["type"], readonly string[]> = {
+      strike: ["standing"],
+      slam: ["dazed"],
+      taunt: ["dazed", "down"],
+      finisher: ["dazed"],
+      comeback: ["standing"],
+      pin: ["down"],
+    };
+    const isPlayable = (state: State, move: MatchEvent) => {
+      const self = state[move.wrestler].condition;
+      const opponent = state[move.wrestler === "hero" ? "villain" : "hero"].condition;
+      return (
+        self !== "defeated" &&
+        opponent !== "defeated" &&
+        self !== "down" &&
+        (self === "standing" || move.type === "strike" || move.type === "comeback") &&
+        opponentMustBe[move.type].includes(opponent) &&
+        (move.type !== "comeback" || state.tension >= 3)
+      );
+    };
+    let lowest = Infinity;
+    const explore = (match: ReturnType<typeof aMatch>, beats: number) => {
+      const state = match.state();
+      lowest = Math.min(lowest, state.fervour);
+      if (beats > 0)
+        for (const move of moves) if (isPlayable(state, move)) explore(match.after(move), beats - 1);
+    };
+    explore(aMatch(), 9);
+    expect(lowest).toBeGreaterThanOrEqual(0);
   });
 });

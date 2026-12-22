@@ -61,7 +61,7 @@
           "message": "feat: end the match with pins",
           "content": "Pins of product.md §2.4: three count ending the match with the pinner winning by pinfall, fervour +4 and the hero's remaining tension; near falls with the regain, the first two scoring 5 − stamina, later ones −3. In milestone 1 the fervour cannot reach 0 through a penalty (the first two near falls add 2 at least each), so REQ-30 holds without a floor in the code: test the bound, write no unreachable branch. The floor comes with the referee bump at milestone 2. REQ-24, REQ-25, REQ-26, REQ-27, REQ-28, REQ-29, REQ-30 (fervour floor); AC-18, AC-21, AC-22, and the match states of AC-19 (hero wins at beat 9, fervour 22) and AC-20 (fervour 18).",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80)",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M1.5",
