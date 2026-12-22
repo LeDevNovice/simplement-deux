@@ -10,7 +10,7 @@ contexts. Boundaries are enforced by `.dependency-cruiser.cjs`.
 
 | Layer | May import | Must not |
 | --- | --- | --- |
-| `domain/` | itself, `src/shared-kernel` | IO, clock, randomness, frameworks. Pass `now` as a parameter. One exception: `xstate`, for `setup` (with its `assign` and `createStateConfig`), `initialTransition` and `transition` only (ADR-0003) |
+| `domain/` | itself, `src/shared-kernel` | IO, clock, randomness, frameworks. Pass `now` as a parameter. One exception: `xstate`, for `setup` (with its `assign`, `createStateConfig` and `createMachine`), `initialTransition` and `transition` only (ADR-0003) |
 | `application/` | `domain/`, ports it declares | Concrete adapters, transport types |
 | `infrastructure/` | anything, to implement ports | Business rules |
 | `interface/` | application use cases | Logic beyond decode → use case → encode |

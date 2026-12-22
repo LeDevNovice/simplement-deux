@@ -38,7 +38,7 @@ Entry point: one terminal command (`pnpm play`). No `infrastructure/` in milesto
 nothing is stored.
 
 Rules per layer stay those of `src/AGENTS.md`, with one exception written there: `domain/` may import
-`xstate`, for `setup` (with `setup().assign` and `setup().createStateConfig`), `initialTransition`
+`xstate`, for `setup` (with `setup().assign`, `setup().createStateConfig` and `setup().createMachine`), `initialTransition`
 and `transition` only (ADR-0003).
 
 Known trap (source: 02-recherche.md §H6): a reaction placed at the root of the machine is masked as
