@@ -17,6 +17,11 @@ The web page belongs to milestone 3.
 A line-based terminal game in `src/modules/match/interface/`, built on `node:readline/promises`
 (`createInterface`, `question`), started with one command. All French text lives in the adapter.
 
+**Amended 2026-12-22, before any code.** Lines are read with `for await (const line of rl)`, not with
+consecutive `question` calls. With piped input, `question` loses the lines that arrive between two
+calls, then throws `ERR_USE_AFTER_CLOSE` (reproduced on Node 22.24). The plan checks the terminal
+through a pipe.
+
 ## Options rejected
 
 - **Terminal UI library (Ink, prompts, …)**: nicer menus, but a new dependency the plan does not need,

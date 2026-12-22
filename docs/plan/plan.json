@@ -26,8 +26,78 @@
           "message": "docs: specify the first slice and adopt its plan",
           "content": "Human: write docs/specs/product.md and technical.md (ranked quality attributes), docs/requirements.md, ADRs for the stack, then the plan of milestone M1. The agent may draft the specs from your material (skill draft-specs), then requirements and plan (skill plan-from-spec), as proposals.",
           "verification": "Specs, requirements and milestone M1 committed by the human; `node scripts/harness/verify.mjs` is green",
-          "status": "todo",
+          "status": "done",
           "humanGate": "A"
+        }
+      ]
+    },
+    {
+      "id": "M1",
+      "title": "Playable in text",
+      "lines": [
+        {
+          "id": "M1.1",
+          "message": "feat: list and pick a contract in the terminal",
+          "content": "Walking skeleton across the whole chain of technical.md §2 (nothing to deploy, no telemetry: §6). The three contracts of product.md §2.5 as typed data in `src/modules/match/domain/`; use cases list and pick in `application/`; `listContracts` in `src/modules/match/index.ts`; terminal adapter in `interface/` on `node:readline/promises` (ADR-0004), reading lines with `for await (const line of rl)`: consecutive `question` calls lose lines when the input is piped, as every verification below does, with the commands `1`–`3`, `aide`, `contrats` and `quitter` of design.md › Commands (capitals and accents optional); `pnpm play` in package.json. The list of contracts and the contract screen of design.md › Screens: winner, finish, beats, hand and target, not the maximum, then one sentence per move of the hand (design.md › Moves); anything else is answered with the commands. REQ-01, REQ-02, REQ-46, REQ-47; AC-01, AC-02, AC-37, AC-38 (the message part: there is no script yet).",
+          "verification": "`node scripts/harness/verify.mjs` is green; `printf '1\\nbonjour\\nquitter\\n' | pnpm -s play` prints « SIMPLEMENT DEUX », « 1. Premier soir — le héros gagne — 7 temps — objectif 13 » and the two other contract lines of design.md › Screens, then « PREMIER SOIR », « Le héros doit gagner par tombé, exactement au temps 7. Objectif : 13 de ferveur. », « Cartes du héros : frappe 3, projection 3, provocation 2, finisher 1, tombé 3 », « Cartes du méchant : frappe 2, provocation 1 » and the five sentences of strike, slam, taunt, finisher and pin, then « Je n'ai pas compris. Commandes : », and exits with code 0",
+          "status": "todo"
+        },
+        {
+          "id": "M1.2",
+          "message": "feat: play strikes, slams and taunts on the match machine",
+          "content": "Add the runtime dependency `xstate` at the exact version 5.33.5, without a range (`pnpm add --save-exact xstate@5.33.5`; technical.md §3, ADR-0003), outside the sandbox since it needs the network. The match machine in `domain/`, built with `setup()` and advanced only with `initialTransition` and `transition`; tension and fervour in their own region, one test per scoring rule showing it move (technical.md §2, known trap). Starting state of product.md §2.1 and the strike, slam and taunt rows of §2.3. Domain only: tests drive the machine through domain builders; placement checks and the public interface come with M1.5. REQ-03, REQ-13, REQ-14, REQ-15, REQ-16, REQ-19 (strike, slam, taunt), REQ-20, REQ-30 (stamina and tension bounds); AC-03, AC-13, AC-14.",
+          "verification": "`node scripts/harness/verify.mjs` is green; package.json lists `\"xstate\": \"5.33.5\"` under `dependencies` and `pnpm ls xstate` prints 5.33.5; `pnpm mutate` stays above the break threshold (80)",
+          "status": "todo"
+        },
+        {
+          "id": "M1.3",
+          "message": "feat: score finishers and comebacks",
+          "content": "The finisher and comeback rows of product.md §2.3 on the match machine: the first finisher of each wrestler, tension released by the comeback, tension capped at 6. REQ-13 (comeback), REQ-17, REQ-18, REQ-19 (finisher), REQ-21, REQ-22, REQ-23, REQ-30 (tension cap); AC-15, AC-16, AC-17.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80)",
+          "status": "todo"
+        },
+        {
+          "id": "M1.4",
+          "message": "feat: end the match with pins",
+          "content": "Pins of product.md §2.4: three count ending the match with the pinner winning by pinfall, fervour +4 and the hero's remaining tension; near falls with the regain, the first two scoring 5 − stamina, later ones −3. In milestone 1 the fervour cannot reach 0 through a penalty (the first two near falls add 2 at least each), so REQ-30 holds without a floor in the code: test the bound, write no unreachable branch. The floor comes with the referee bump at milestone 2. REQ-24, REQ-25, REQ-26, REQ-27, REQ-28, REQ-29, REQ-30 (fervour floor); AC-18, AC-21, AC-22, and the match states of AC-19 (hero wins at beat 9, fervour 22) and AC-20 (fervour 18).",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80)",
+          "status": "todo"
+        },
+        {
+          "id": "M1.5",
+          "message": "feat: build a script in the terminal",
+          "content": "Placement checks in `domain/` returning a tagged `Refusal` with a closed `reason` union (technical.md §4), in the order of REQ-42; the draft view without fervour. Public interface `startScript`, `placeCard`, `viewDraft` (technical.md §4). Terminal command `m|h <move>`, the view after each card of design.md › Screens (empty script and match over included), the refusal copy of design.md › Refusals. Taking back cards comes with M1.6. REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-42, REQ-44, REQ-45, REQ-47 (the script does not change); AC-04 to AC-10, AC-32, AC-33, AC-36, AC-38.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '1\\nh tombé\\nm frappe\\nh projection\\nquitter\\n' | pnpm -s play` prints « Script vide — 7 temps à remplir », « Impossible : le méchant doit être au sol. », then « Temps 1 sur 7 — Méchant : frappe », « Héros sonné (souffle 5) | Méchant debout (souffle 6) | Tension 1 », « Cartes du méchant : frappe 1, provocation 1 », then « Le héros est sonné : il ne peut que frapper ou faire un comeback. », and never « Ferveur » before a run",
+          "status": "todo"
+        },
+        {
+          "id": "M1.6",
+          "message": "feat: take back cards in the terminal",
+          "content": "`takeBack` in the public interface (technical.md §4): without a beat, the last card; with a beat, every card from it; script, hand and match state restored as they were before that beat; refused on an empty script. Terminal command `retirer [n]` and the view after a card taken back (design.md › Screens), the refusal copy « Le script est vide. ». REQ-11, REQ-43, REQ-44 (after a take-back); AC-11, AC-34, AC-35.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '2\\nm frappe\\nm projection\\nretirer\\nretirer 1\\nretirer\\nquitter\\n' | pnpm -s play` prints, after the first `retirer`, « Héros sonné (souffle 5) | Méchant debout (souffle 6) | Tension 1 » and a villain line with « projection 2 »; after `retirer 1`, « Script vide — 9 temps à remplir »; after the last `retirer`, « Le script est vide. »",
+          "status": "todo"
+        },
+        {
+          "id": "M1.7",
+          "message": "feat: run the match and show the outcome",
+          "content": "`runMatch` in the public interface: the run refused while beats are empty and the match not over, the play-by-play of one entry per beat, the outcome of product.md §2.6 with every missing part, the script kept after the run. Terminal: `lancer`, one line per beat, « Simplement deux ! » at each near fall, the three count and the outcome copy of design.md › Run and › Outcome. REQ-12, REQ-31, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-48; AC-12, AC-19, AC-20, AC-23 to AC-28, AC-39, AC-40, AC-41.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '1\\nm frappe\\nh frappe\\nh finisher\\nh tombé\\nh frappe\\nh projection\\nh tombé\\nlancer\\nquitter\\n' | pnpm -s play` prints 7 beat lines, « Un… deux… Simplement deux ! » once, « Un… deux… trois ! Le héros gagne. » and « Match parfait ! Ferveur 15, objectif 13, maximum 15. » (AC-27)",
+          "status": "todo"
+        },
+        {
+          "id": "M1.8",
+          "message": "test: prove every contract with the solver",
+          "content": "The exhaustive solver in `domain/`, run as an ordinary test on every commit (technical.md §5): for each contract, the fulfilling scripts, the maximum fervour, the target out of reach without the key card, and every fulfilling script replayed twice with identical play-by-plays. The maximum of each contract in `domain/` is checked against it, not computed at run time. REQ-32, REQ-39, REQ-40, REQ-41; AC-24 (all fulfilling scripts), AC-29, AC-30, AC-31.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm vitest run src/modules/match/domain` passes the REQ-39, REQ-40 and REQ-41 tests with 14, 137 and 202 fulfilling scripts, maxima 15, 22 and 15, key-card peaks 12, 18 and 9, and the solver tests take under 5 s in total (technical.md §5)",
+          "status": "todo"
+        },
+        {
+          "id": "M1.9",
+          "message": "docs: record the milestone 1 trial",
+          "content": "HUMAN CHECKPOINT B. The agent prepares the evidence pack `docs/plan/checkpoints/B.md` (skill close-milestone) and stops. Human: the trial of product.md §1 — the brother plays contracts 1 to 3 with `pnpm play` without help while Grégory watches and takes notes without explaining. Go on if he replays on his own a contract already fulfilled to do better, and if Grégory wants to go on too; otherwise rework the rules once, then test again, or stop. Also check the budget of technical.md §1.2 (playable within three weeks, or stop and rescope). Notes in B.md carry no personal data.",
+          "verification": "`docs/plan/checkpoints/B.md` holds the evidence pack, the trial notes and the human's decision (go, rework once, or stop); `node scripts/harness/verify.mjs` is green; committed by the human",
+          "status": "todo",
+          "humanGate": "B"
         }
       ]
     }
