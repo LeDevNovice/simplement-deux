@@ -17,6 +17,40 @@
 
 Capital letters and accents are optional: `H TOMBE` works like `h tombé`.
 
+## Screens
+
+List of contracts (REQ-01):
+
+```text
+SIMPLEMENT DEUX
+1. Premier soir — le héros gagne — 7 temps — objectif 13
+2. Le comeback — le héros gagne — 9 temps — objectif 20
+3. Le méchant gagne — le méchant gagne — 9 temps — objectif 13
+Choisis un contrat (1, 2 ou 3).
+```
+
+Contract (REQ-02), followed by the moves of its hand, one sentence each:
+
+```text
+PREMIER SOIR
+Le héros doit gagner par tombé, exactement au temps 7. Objectif : 13 de ferveur.
+Cartes du héros : frappe 3, projection 3, provocation 2, finisher 1, tombé 3
+Cartes du méchant : frappe 2, provocation 1
+```
+
+After each card placed or taken back (REQ-44, REQ-45), the fervour is not shown:
+
+```text
+Temps 2 sur 9 — Méchant : projection
+Héros au sol (souffle 3) | Méchant debout (souffle 6) | Tension 2
+Cartes du héros : frappe 2, projection 2, comeback 2, finisher 2, tombé 3
+Cartes du méchant : frappe 2, projection 1, provocation 2, tombé 2
+```
+
+- A move with no copy left disappears from its line. With no card left: `aucune`.
+- Empty script: `Script vide — 9 temps à remplir`, then the same three lines.
+- Match over: the state line is followed by `Le match est fini. Tape « lancer » pour le voir.`
+
 ## Moves, one sentence each (REQ-46)
 
 | Move | Copy |

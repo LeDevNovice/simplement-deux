@@ -31,7 +31,7 @@ One module, `src/modules/match/`:
 | Layer | Holds |
 | --- | --- |
 | `domain/` | Contracts as data; the match machine (XState, pure transitions only, ADR-0003); placement checks and refusal reasons; outcome; solver |
-| `application/` | Use cases: list contracts, pick a contract, place a card, take back the last card, run the match |
+| `application/` | Use cases: list contracts, pick a contract, place a card, take back the last card or every card from a beat, run the match |
 | `interface/` | Terminal adapter: reads a line, calls a use case, prints the French text (ADR-0004) |
 
 Entry point: one terminal command (`pnpm play`). No `infrastructure/` in milestone 1:

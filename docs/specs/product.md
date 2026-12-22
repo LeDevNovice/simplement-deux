@@ -67,7 +67,8 @@ them standing again (source: 03-pitch.md §Les actions, « Qui peut agir »).
 - Opponent's stamina 0: three count. The match ends, the opponent is defeated, the pinner wins by
   pinfall. Fervour +4; if the hero wins, the remaining tension is added too.
 - Opponent's stamina above 0: near fall. The opponent stands up and regains 1 stamina. The first two
-  near falls of the match add 5 − stamina (counted before the regain), never less than 0. From the
+  near falls of the match add 5 − stamina (counted before the regain; a down wrestler has 3 at most,
+  so this adds 2 at least). From the
   third one on, fervour drops by 3.
 - Stamina, tension and fervour never leave their bounds.
 

@@ -86,7 +86,7 @@ by a finished plan line must be named by at least one test (`scripts/harness/req
 - **REQ-27** When a wrestler pins an opponent whose stamina is above 0, the game shall make the
   opponent standing with 1 stamina more. (source: 03-pitch.md §Les actions, « souffle restant »)
 - **REQ-28** When the first or second near fall of the match happens, the game shall raise the
-  fervour by 5 minus the opponent's stamina before the regain, or by 0 if that is negative.
+  fervour by 5 minus the opponent's stamina before the regain.
   (source: same)
 - **REQ-29** When the third or a later near fall of the match happens, the game shall lower the
   fervour by 3. (source: same)
