@@ -9,6 +9,7 @@
   },
   "scripts": {
     "prepare": "node scripts/harness/install.mjs",
+    "play": "node --experimental-strip-types src/modules/match/interface/main.ts",
     "lint": "oxlint",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
