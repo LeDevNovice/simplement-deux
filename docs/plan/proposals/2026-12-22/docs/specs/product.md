@@ -1,0 +1,241 @@
+# Product specification
+
+> Proposal of 2026-12-22 (skill `draft-specs`), for milestone 1 only: "playable in text".
+> Sources: `docs/cadrage/` (cited by file and section) and the conversation of 2026-12-22.
+> `(proposed)` marks what no source says; each one is in `questions.md`.
+> On-screen words are French (see `CONTEXT.md`); this file uses the English glossary terms.
+
+## 1. Problem and people
+
+- A wrestling fan can tell a good match from a bad one, but has no short game in which to build that
+  drama: fighting games make you win a match, management games make you run a promotion for hours
+  (source: docs/cadrage/01-probleme.md §Énoncé, hypothesis).
+- What changes for them: in a few minutes they write a match, watch it unfold, see why the crowd
+  reacted, and start again to do better (source: 01-probleme.md §Énoncé, hypothesis).
+- It is a project for pleasure, not a proven gap in the market (source: 01-probleme.md §Énoncé).
+- People for milestone 1: Grégory and his brother, who plays without help while Grégory watches
+  (source: 00-capture.md §L'intention; 03-pitch.md §Arrêt ou suite après le jalon 1).
+- Milestone 1 decides whether to go on (source: 03-pitch.md §Arrêt ou suite après le jalon 1):
+  the brother plays contracts 1 to 3 without help while Grégory watches and takes notes without
+  explaining. Go on if he replays on his own a contract already fulfilled to do better, and if
+  Grégory wants to go on too. Otherwise, rework the rules once, then test again or stop. One tester,
+  close to Grégory: a signal, not a proof.
+- The puzzle: the winner is decided in advance; the player scripts the match that gets that result
+  and makes the crowd roar. Fulfilling a contract should be easy; raising the fervour should be hard
+  (source: 03-pitch.md §Solution; 02-recherche.md §H1 et H2).
+
+## 2. Rules
+
+Numbered, testable rules: `../requirements.md`. This section holds the reference tables they cite.
+Every number below is a hypothesis checked by a solver (source: 03-pitch.md, preamble; 02-recherche.md §H3).
+Milestone 1 has no referee bump and no low blow: the referee always watches
+(source: 03-pitch.md §Les trois jalons, 1).
+
+### 2.1 Match state at the start of a script
+
+| Element | Values | Start |
+| --- | --- | --- |
+| Hero, villain: condition | standing, dazed, down, defeated | standing |
+| Stamina of each | 0 to 6 | 6 |
+| Referee | watching | watching |
+| Tension | 0 to 6, the urge to see the hero come back | 0 |
+| Fervour | 0 or more, the score | 0 |
+
+(source: 03-pitch.md §Les états)
+
+### 2.2 Who may act
+
+A down wrestler cannot act. A dazed wrestler can only strike or make a comeback, and doing so makes
+them standing again (source: 03-pitch.md §Les actions, « Qui peut agir »).
+
+### 2.3 Moves
+
+"The opponent" is the opponent of the wrestler who acts. Each move takes one beat.
+
+| Move | Condition | Effect on the opponent | Villain scores | Hero scores |
+| --- | --- | --- | --- | --- |
+| Strike | opponent standing | dazed, stamina −1 | tension +1 | fervour +1 |
+| Slam | opponent dazed | down, stamina −2 | tension +1 | fervour +2 |
+| Taunt | opponent dazed or down | standing | tension +2 | fervour +1 |
+| Finisher | opponent dazed | down, stamina −3 | tension +1 each time; fervour +3 at the villain's first finisher only | fervour +3 at the hero's first finisher only |
+| Comeback | hero only; opponent standing; tension ≥ 3 | dazed, stamina −2 | — | fervour + 2 × tension, then tension 0 |
+| Pin | opponent down | see 2.4 | see 2.4 | see 2.4 |
+
+(source: 03-pitch.md §Les actions, table and « Finisher »)
+
+### 2.4 Pin, referee watching
+
+- Opponent's stamina 0: three count. The match ends, the opponent is defeated, the pinner wins by
+  pinfall. Fervour +4; if the hero wins, the remaining tension is added too.
+- Opponent's stamina above 0: near fall. The opponent stands up and regains 1 stamina. The first two
+  near falls of the match add 5 − stamina (counted before the regain), never less than 0. From the
+  third one on, fervour drops by 3.
+- Stamina, tension and fervour never leave their bounds.
+
+(source: 03-pitch.md §Les actions, « Tombé » and « Bornes »)
+
+### 2.5 Contracts of milestone 1
+
+| # | Name (on screen) | Required finish | Beats | Target | Maximum | Teaches |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Premier soir | hero wins by pinfall | 7 | 13 | 15 | the finisher and the pin |
+| 2 | Le comeback | hero wins by pinfall | 9 | 20 | 22 | building tension, releasing it |
+| 3 | Le méchant gagne | villain wins by pinfall | 9 | 13 | 15 | near falls, without a comeback |
+
+Hand (V villain, H hero; number of copies of each card):
+
+| # | Hand |
+| --- | --- |
+| 1 | V: strike 2, taunt 1. H: strike 3, slam 3, taunt 2, finisher 1, pin 3 |
+| 2 | V: strike 3, slam 2, taunt 2, pin 2. H: strike 2, slam 2, comeback 2, finisher 2, pin 3 |
+| 3 | V: strike 4, slam 2, finisher 2, taunt 2, pin 3. H: strike 2, slam 2, taunt 2, pin 2 |
+
+Key cards: without the hero's finisher, contract 1 peaks at 12; without the comeback, contract 2
+peaks at 18 (source: 02-recherche.md §H3, « Chaque contrat a sa carte clé »). Contract 3 has no
+key card in the material (see `questions.md` Q5).
+
+(source: 03-pitch.md §Les six premiers contrats)
+
+### 2.6 Outcome
+
+- **Contract fulfilled**: the match ends with the required winner and finish, exactly at the last beat.
+- **Target reached**: contract fulfilled, and fervour at least equal to the target.
+- **Perfect match**: contract fulfilled, with the contract's maximum fervour.
+- **Contract failed**: anything else; a match that ends too early is played, but fails.
+- The same script always gives the same match. There is no randomness.
+
+(source: 03-pitch.md §Le joueur)
+
+## 3. Journeys
+
+### J1 — Script and run a contract (source: 01-probleme.md §Parcours principal; 03-pitch.md §Le joueur)
+
+1. The player picks a contract among the three. The game shows its winner, finish, number of beats,
+   hand and target.
+2. The player places one card per beat: a wrestler and a move. Each card is checked at once against
+   the match state the earlier cards lead to.
+   - Impossible move, wrestler unable to act, or no copy left in the hand: the card is refused, with
+     the reason. The script does not change.
+   - Match already over, or every beat filled: any further card is refused, with the reason.
+3. The player may take back the last card placed; the script, hand and match state return to what
+   they were before it (source: conversation 2026-12-22, decision delegated to the agent).
+4. The player runs the match, which is allowed once the match is over or every beat is filled.
+   Otherwise the run is refused, with the reason.
+5. Beat by beat, the game shows the move, each wrestler's condition and stamina, the tension and the
+   fervour.
+6. Contract failed: the game says what is missing. Contract fulfilled: it shows the fervour beside
+   the target, and says whether the target is reached and whether the match is perfect.
+7. The script is kept; the player changes it and runs again.
+
+Empty state: a freshly picked contract has an empty script; running it is refused (step 4).
+
+## 4. Acceptance cases
+
+Values computed with the rules of §2 and checked against the cadrage's figures (02-recherche.md §H3).
+"V:" and "H:" name the acting wrestler.
+
+### Contracts and starting state
+
+- **AC-01** (REQ-01) Given the game, when the player lists the contracts, then they see "Premier soir"
+  (7 beats, target 13), "Le comeback" (9 beats, target 20), "Le méchant gagne" (9 beats, target 13).
+- **AC-02** (REQ-02) Given the list, when the player picks "Premier soir", then the game shows
+  winner hero, finish pinfall, 7 beats, target 13, and the hand of §2.5 row 1.
+- **AC-03** (REQ-03) Given "Le comeback" just picked, then both wrestlers are standing with stamina 6,
+  the referee is watching, tension is 0, fervour is 0, and the script is empty.
+
+### Placing cards
+
+- **AC-04** (REQ-04, REQ-05) Given "Le comeback" with V: strike placed (tension 1), when the player
+  places H: comeback, then it is refused because the tension is below 3.
+- **AC-05** (REQ-05) Given an empty script on "Premier soir", when the player places H: pin, then it is
+  refused because the villain is not down.
+- **AC-06** (REQ-07, REQ-42) Given V: strike placed (hero dazed, villain standing), when the player
+  places H: slam, then it is refused because a dazed wrestler can only strike or make a comeback
+  (the unmet slam condition is not the reason given).
+- **AC-07** (REQ-06) Given V: strike, V: slam placed (hero down, stamina 3), when the player places
+  H: strike, then it is refused because the hero is down.
+- **AC-08** (REQ-08) Given "Premier soir" with H: strike, H: finisher, H: taunt, H: strike placed,
+  when the player places H: finisher, then it is refused because no hero finisher is left.
+- **AC-09** (REQ-09) Given "Premier soir" with H: strike, H: finisher, H: pin, H: strike, H: slam,
+  H: pin placed (three count at beat 6), when the player places any card, then it is refused because
+  the match is over.
+- **AC-10** (REQ-10) Given "Premier soir" with H: strike, H: slam, H: pin, H: strike, H: slam, H: pin,
+  H: strike placed (7 beats, villain dazed at stamina 1, no end), when the player places any
+  card, then it is refused because every beat is filled.
+- **AC-11** (REQ-11) Given "Le comeback" with V: strike, V: slam placed, when the player takes back the last card, then
+  the script holds V: strike only, the villain has 2 slams left again, and the hero is dazed with
+  stamina 5.
+- **AC-32** (REQ-08, REQ-42) Given an empty script on "Premier soir", when the player places
+  V: comeback, then it is refused because none is left (not because a comeback is hero only).
+- **AC-33** (REQ-09, REQ-42) Given the AC-19 script on "Le comeback" (three count at beat 9, every
+  beat filled), when the player places any card, then it is refused because the match is over.
+- **AC-34** (REQ-43) Given an empty script, when the player takes back a card, then it is refused
+  because the script is empty.
+- **AC-12** (REQ-12) Given "Le comeback" with 3 cards placed and the match not over, when the player
+  runs the match, then the run is refused because beats are still empty.
+
+### Moves
+
+- **AC-13** (REQ-13, REQ-14, REQ-20) Given "Premier soir" with V: strike placed (hero dazed, stamina 5), when the player
+  places H: strike, then the hero is standing, the villain is dazed with stamina 5, fervour is 1.
+- **AC-14** (REQ-15, REQ-16, REQ-19) Given "Le comeback" with V: strike, V: slam, V: taunt, then the hero is standing with
+  stamina 3, and tension is 4 (1 + 1 + 2).
+- **AC-15** (REQ-17, REQ-19, REQ-21) Given "Le méchant gagne" with V: strike, V: finisher, then the hero is down with stamina 2,
+  tension is 2, fervour is 3.
+- **AC-16** (REQ-19, REQ-21, REQ-30) Given "Le méchant gagne" with V: strike, V: finisher, V: taunt, V: strike, V: finisher,
+  then fervour is still 3 (second villain finisher) and tension is 6; after V: taunt, tension stays 6.
+- **AC-17** (REQ-18, REQ-22, REQ-23) Given "Le comeback" with V: strike, V: slam, V: taunt (tension 4), when the player
+  places H: comeback, then the villain is dazed with stamina 4, fervour is 8, tension is 0.
+
+### Pins
+
+- **AC-18** (REQ-27, REQ-28) Given the AC-17 script plus H: finisher (villain down, stamina 1,
+  fervour 11), when the player places H: pin, then it is a near fall: fervour 15, the villain is
+  standing with stamina 2.
+- **AC-19** (REQ-24, REQ-25, REQ-33, REQ-37) Given "Le comeback" with V: strike, V: slam, V: taunt,
+  H: comeback, H: finisher, H: pin, H: strike, H: slam, H: pin, when the player runs it, then the hero
+  wins by pinfall at beat 9, fervour is 22, the contract is fulfilled and the match is perfect.
+- **AC-20** (REQ-26, REQ-33, REQ-36) Given "Le comeback" with V: strike, V: slam, V: taunt, H: strike,
+  H: finisher, H: pin, H: strike, H: slam (tension 4, fervour 10, villain down at stamina 0), when
+  the player places H: pin and runs, then fervour is 18 (10 + 4 + 4), the contract is fulfilled and
+  the target 20 is not reached.
+- **AC-21** (REQ-24, REQ-25) Given "Le méchant gagne" with V: strike, V: finisher, V: taunt, V: strike, V: slam (tension 6,
+  fervour 3), when the player places V: pin, then the villain wins by pinfall and fervour is 7: the
+  tension is not added.
+- **AC-22** (REQ-28, REQ-29) Given "Le méchant gagne" with V: strike, V: slam, V: pin, V: strike, V: slam, V: pin (fervour 6,
+  two near falls), H: strike, H: slam (fervour 9, villain down at stamina 3), when the player places
+  H: pin, then it is a third near fall and fervour is 6.
+
+### Run and outcome
+
+- **AC-23** (REQ-31) Given the AC-19 script, when it runs, then beat 4 shows "H: comeback", villain
+  dazed stamina 4, hero standing stamina 3, tension 0, fervour 8.
+- **AC-24** (REQ-32) Given any script, when it runs twice, then both play-by-plays are identical.
+- **AC-25** (REQ-34) Given the AC-09 script on "Premier soir", when it runs, then the match is played
+  to its end at beat 6 and the contract is failed because the match ended before beat 7.
+- **AC-26** (REQ-34) Given the AC-10 script on "Premier soir", when it runs, then the
+  contract is failed because the match did not end.
+- **AC-27** (REQ-35, REQ-36) Given "Premier soir" with V: strike, H: strike, H: finisher, H: pin,
+  H: strike, H: slam, H: pin, when it runs, then the contract is fulfilled, fervour 15 is shown beside
+  target 13, the target is reached and the match is perfect.
+- **AC-28** (REQ-38) Given a run just shown, when the player goes back to the script, then the same
+  cards are still placed.
+
+### Solver
+
+- **AC-29** (REQ-39) For each contract of §2.5, the solver finds at least one fulfilling script
+  (expected counts: 14, 137, 202; source: 02-recherche.md §H3).
+- **AC-30** (REQ-40) For each contract, the solver's maximum equals the shown maximum: 15, 22, 15.
+- **AC-31** (REQ-41) Without the hero's finisher, contract 1 peaks at 12 < 13; without the hero's
+  comeback, contract 2 peaks at 18 < 20.
+
+## 5. Out of scope
+
+For this version, deliberately absent (source: 03-pitch.md §No-gos):
+randomness; promotion or career management; real wrestlers, names or brands; tag, ladder or cage
+matches; ropes, ring-outs, count-outs; contract editor; accounts and online leaderboards; daily level;
+wrestler sound and animation. Also no blood (source: 01-probleme.md §Éthique).
+
+Later milestones, not this one (source: 03-pitch.md §Les trois jalons): referee bump and low blow,
+contracts 4 to 6, the explanation of every fervour change (milestone 2); web page, saved progress,
+shared script link (milestone 3).
