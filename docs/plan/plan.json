@@ -47,7 +47,7 @@
           "message": "feat: play strikes, slams and taunts on the match machine",
           "content": "Add the runtime dependency `xstate` at the exact version 5.33.5, without a range (`pnpm add --save-exact xstate@5.33.5`; technical.md §3, ADR-0003), outside the sandbox since it needs the network. The match machine in `domain/`, built with `setup()` and advanced only with `initialTransition` and `transition`; tension and fervour in their own region, one test per scoring rule showing it move (technical.md §2, known trap). Starting state of product.md §2.1 and the strike, slam and taunt rows of §2.3. Domain only: tests drive the machine through domain builders; placement checks and the public interface come with M1.5. REQ-03, REQ-13, REQ-14, REQ-15, REQ-16, REQ-19 (strike, slam, taunt), REQ-20, REQ-30 (stamina and tension bounds); AC-03, AC-13, AC-14.",
           "verification": "`node scripts/harness/verify.mjs` is green; package.json lists `\"xstate\": \"5.33.5\"` under `dependencies` and `pnpm ls xstate` prints 5.33.5; `pnpm mutate` stays above the break threshold (80)",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M1.3",

@@ -165,6 +165,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      xstate:
+        specifier: 5.33.5
+        version: 5.33.5
     devDependencies:
       '@stryker-mutator/core':
         specifier: 10.1.1
@@ -1837,6 +1841,9 @@ packages:
     engines: {node: '>=20.11'}
     hasBin: true
 
+  xstate@5.33.5:
+    resolution: {integrity: sha512-i6lL5nZqAUo98TfvOsRETUJS9tlXfcmDuNuyZyNCIR8jIdVorqoMcce5pGyWwA6g2aagtWobCrMsNbd93xgjhg==}
+
   yoctocolors@2.2.0:
     resolution: {integrity: sha512-xYqdZFUK/VYazNl/oCDYN+3WloWQwMfZxBoiNt6qNyk+xfOdi598muWE42rNZFp1kNOiqW936q5RhUdnpqElSg==}
     engines: {node: '>=18'}
@@ -3223,6 +3230,8 @@ snapshots:
       isexe: 2.0.0
 
   why-is-node-running@3.2.1: {}
+
+  xstate@5.33.5: {}
 
   yoctocolors@2.2.0: {}
 
