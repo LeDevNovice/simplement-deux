@@ -54,7 +54,7 @@
           "message": "feat: score finishers and comebacks",
           "content": "The finisher and comeback rows of product.md §2.3 on the match machine: the first finisher of each wrestler, tension released by the comeback, tension capped at 6. REQ-13 (comeback), REQ-17, REQ-18, REQ-19 (finisher), REQ-21, REQ-22, REQ-23, REQ-30 (tension cap); AC-15, AC-16, AC-17.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80)",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M1.4",
