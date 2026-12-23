@@ -1,0 +1,112 @@
+import { initialTransition, type SnapshotFrom, transition } from "xstate";
+
+import type { Contract, Hand, Move, Wrestler } from "./contract.ts";
+import { matchMachine, type MatchEvent, opponentOf } from "./match.ts";
+
+export type Card = { readonly wrestler: Wrestler; readonly move: Move };
+
+/** A script being built. The hand left and the match state are derived from the cards placed. */
+export type Draft = {
+  readonly tag: "draft";
+  readonly contract: Contract;
+  readonly script: readonly Card[];
+};
+
+type MatchSnapshot = SnapshotFrom<typeof matchMachine>;
+
+type Condition = MatchSnapshot["value"][Wrestler];
+
+type WrestlerView = {
+  readonly condition: Condition;
+  readonly stamina: number;
+};
+
+/** What the player sees while building: the fervour stays hidden (REQ-45). */
+export type DraftView = Readonly<Record<Wrestler, WrestlerView>> & {
+  readonly tension: number;
+  readonly hand: Hand;
+};
+
+/** Why a card is refused; for REQ-05, the condition of the move that does not hold. */
+export type Reason =
+  | "matchOver"
+  | "everyBeatFilled"
+  | "wrestlerDown"
+  | "wrestlerDazed"
+  | "noneLeft"
+  | "opponentNotStanding"
+  | "opponentNotDazed"
+  | "opponentNotDazedOrDown"
+  | "opponentNotDown"
+  | "tensionBelow3";
+
+export type Refusal = { readonly tag: "refused"; readonly reason: Reason };
+
+export function startScript(contract: Contract): Draft {
+  return { tag: "draft", contract, script: [] };
+}
+
+export function placeCard(draft: Draft, card: Card): Draft | Refusal {
+  const reason = refusalReason(draft, card);
+  if (reason !== undefined) return { tag: "refused", reason };
+  return { ...draft, script: [...draft.script, card] };
+}
+
+export function viewDraft(draft: Draft): DraftView {
+  const { value, context } = matchAfter(draft.script);
+  return {
+    hero: { condition: value.hero, stamina: context.stamina.hero },
+    villain: { condition: value.villain, stamina: context.stamina.villain },
+    tension: context.tension,
+    hand: { hero: copiesLeft(draft, "hero"), villain: copiesLeft(draft, "villain") },
+  };
+}
+
+/** The condition each move needs the opponent in (product.md §2.3), and the reason given otherwise. */
+const opponentNeeded: Record<
+  Move,
+  { readonly conditions: readonly Condition[]; readonly otherwise: Reason }
+> = {
+  strike: { conditions: ["standing"], otherwise: "opponentNotStanding" },
+  slam: { conditions: ["dazed"], otherwise: "opponentNotDazed" },
+  taunt: { conditions: ["dazed", "down"], otherwise: "opponentNotDazedOrDown" },
+  finisher: { conditions: ["dazed"], otherwise: "opponentNotDazed" },
+  comeback: { conditions: ["standing"], otherwise: "opponentNotStanding" },
+  pin: { conditions: ["down"], otherwise: "opponentNotDown" },
+};
+
+/** The first rule broken, in the order of REQ-42. */
+function refusalReason(draft: Draft, { wrestler, move }: Card): Reason | undefined {
+  const { value, context } = matchAfter(draft.script);
+  const opponent = value[opponentOf(wrestler)];
+  if (value.hero === "defeated" || value.villain === "defeated") return "matchOver";
+  if (draft.script.length === draft.contract.beats) return "everyBeatFilled";
+  if (value[wrestler] === "down") return "wrestlerDown";
+  if (value[wrestler] === "dazed" && move !== "strike" && move !== "comeback") return "wrestlerDazed";
+  if (copiesLeft(draft, wrestler)[move] === undefined) return "noneLeft";
+  const { conditions, otherwise } = opponentNeeded[move];
+  if (!conditions.includes(opponent)) return otherwise;
+  if (move === "comeback" && context.tension < 3) return "tensionBelow3";
+  return undefined;
+}
+
+function matchAfter(script: readonly Card[]): MatchSnapshot {
+  return script.reduce(
+    (snapshot, card) => transition(matchMachine, snapshot, eventOf(card))[0],
+    initialTransition(matchMachine)[0],
+  );
+}
+
+/** No hand holds a villain's comeback, so none is ever placed: every card of a script is a match event. */
+const eventOf = ({ wrestler, move }: Card) => ({ type: move, wrestler }) as MatchEvent;
+
+/** The copies left per move; as in a contract's hand, a move with no copy is absent. */
+function copiesLeft({ contract, script }: Draft, wrestler: Wrestler): Hand[Wrestler] {
+  const placed = (move: string) =>
+    script.filter((card) => card.wrestler === wrestler && card.move === move).length;
+  return Object.fromEntries(
+    Object.entries(contract.hand[wrestler])
+      .map(([move, copies]) => [move, copies - placed(move)] as const)
+      .filter(([, left]) => left > 0),
+  );
+}

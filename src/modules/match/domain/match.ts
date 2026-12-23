@@ -100,7 +100,7 @@ const releaseTension = match.assign(({ context }) => ({
   tension: 0,
 }));
 
-const opponentOf = (who: Wrestler): Wrestler => (who === "hero" ? "villain" : "hero");
+export const opponentOf = (who: Wrestler): Wrestler => (who === "hero" ? "villain" : "hero");
 
 /** The fervour of a three count: 4, and the remaining tension when the hero wins (product.md §2.4). */
 const threeCount = match.assign(({ context, event }) => ({

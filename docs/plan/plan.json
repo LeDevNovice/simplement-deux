@@ -68,7 +68,7 @@
           "message": "feat: check each card placed in a script",
           "content": "Placement checks in `domain/` returning a tagged `Refusal` with a closed `reason` union (technical.md §4), in the order of REQ-42; the draft view without fervour. Public interface `startScript`, `placeCard`, `viewDraft` in `src/modules/match/index.ts` (technical.md §4). No terminal change: it comes with M1.10. REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-42, REQ-44, REQ-45; AC-04 to AC-10, AC-32, AC-33, AC-36.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); the AC tests go through `src/modules/match/index.ts` only",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M1.10",
