@@ -12,13 +12,14 @@
 - What changes for them: in a few minutes they write a match, watch it unfold, see why the crowd
   reacted, and start again to do better (source: 01-probleme.md §Énoncé, hypothesis).
 - It is a project for pleasure, not a proven gap in the market (source: 01-probleme.md §Énoncé).
-- People for milestone 1: Grégory and his brother, who plays without help while Grégory watches
-  (source: 00-capture.md §L'intention; 03-pitch.md §Arrêt ou suite après le jalon 1).
-- Milestone 1 decides whether to go on (source: 03-pitch.md §Arrêt ou suite après le jalon 1):
-  the brother plays contracts 1 to 3 without help while Grégory watches and takes notes without
-  explaining. Go on if he replays on his own a contract already fulfilled to do better, and if
-  Grégory wants to go on too. Otherwise, rework the rules once, then test again or stop. One tester,
-  close to Grégory: a signal, not a proof.
+- People for milestone 1: Grégory. His brother is not available, so the trial with a player who does
+  not know the game is postponed to the first version that can be shared (source: conversation of
+  2026-12-23, which replaces 03-pitch.md §Arrêt ou suite après le jalon 1).
+- Milestone 1 decides whether to go on: Grégory plays contracts 1 to 3 again on another day than the
+  day they were finished. Go on if he replays a contract already fulfilled to do better, and wants to go
+  on. Otherwise, rework the rules once, then play again or stop. He designed the game: this shows
+  that he enjoys it, not that a new player understands it. That stays an open assumption, to be tested
+  before any milestone that follows the first shareable version (source: conversation of 2026-12-23).
 - The puzzle: the winner is decided in advance; the player scripts the match that gets that result
   and makes the crowd roar. Fulfilling a contract should be easy; raising the fervour should be hard
   (source: 03-pitch.md §Solution; 02-recherche.md §H1 et H2).

@@ -56,7 +56,7 @@ in their own region, and a test per scoring rule proves each one moves the fervo
 ## 4. Data and interfaces
 
 - **Contract**: typed constant data, one per contract: name, winner, finish, beats, target, maximum,
-  hand (copies per wrestler and move), key card.
+  hand (copies per wrestler and move).
 - **Card**: `{ wrestler: "hero" | "villain", move }`. **Script**: ordered list of cards, at most the
   contract's beats.
 - **Refusal**: a tagged value `{ tag: "refused", reason }`, part of the function's type, never an
@@ -103,7 +103,7 @@ in their own region, and a test per scoring rule proves each one moves the fervo
 - Mutation testing (`pnpm mutate`) on `src/modules/match/domain/**`, already configured
   (`stryker.config.mjs`; `harness.config.json` › `runner.mutatePaths`).
 - The terminal adapter: tests on the line-to-use-case-to-text mapping with in-memory streams; the
-  go/no-go session of milestone 1 with Grégory's brother (source: 03-pitch.md §Arrêt ou suite).
+  go/no-go of milestone 1 by Grégory (product.md §1).
 
 ## 6. Operations
 
