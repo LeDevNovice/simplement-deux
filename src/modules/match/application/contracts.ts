@@ -1,6 +1,6 @@
 import { type Contract, contracts } from "../domain/contract.ts";
 
-export type { Contract, Finish, Move, Wrestler } from "../domain/contract.ts";
+export type { Contract, Finish, Hand, Move, Wrestler } from "../domain/contract.ts";
 
 export type UnknownContract = { readonly tag: "unknownContract" };
 
