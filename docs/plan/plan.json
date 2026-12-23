@@ -124,7 +124,7 @@
           "message": "docs: record the milestone 1 trial",
           "content": "HUMAN CHECKPOINT B. The agent prepares the evidence pack `docs/plan/checkpoints/B.md` (skill close-milestone) and stops. Human: play contracts 1 to 3 again with `pnpm play`, on another day than M1.13, then decide as product.md §1 says: go on, rework the rules once, or stop. B.md states that the game was not tested by a new player, and when that trial will take place. Also check the budget of technical.md §1.2 (playable within three weeks, or stop and rescope). Notes in B.md carry no personal data.",
           "verification": "`docs/plan/checkpoints/B.md` holds the evidence pack, Grégory's play notes, the open assumption (never tried by a new player) with its next trial, and the human's decision (go, rework once, or stop); `node scripts/harness/verify.mjs` is green; committed by the human",
-          "status": "todo",
+          "status": "done",
           "humanGate": "B"
         }
       ]

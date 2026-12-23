@@ -1,7 +1,7 @@
 # Checkpoint B · milestone 1, playable in text
 
-Prepared by the agent on 2026-12-23 for plan line M1.9, over `870fb58..685fc8c`. **The gate is open**: the
-sections marked « Human » at the end are empty, and only Grégory fills them and marks M1.9 done.
+Prepared by the agent on 2026-12-23 for plan line M1.9, over `870fb58..685fc8c`. **The gate was closed on 2026-12-23**: the
+sections marked « Human » at the end hold Grégory's notes and decision.
 
 **Never tried by a new player.** Only Grégory, who designed the rules, has a trial planned. His replay can
 show that he enjoys the game, not that someone who has not read the rules understands it (product.md §1).
@@ -37,8 +37,8 @@ All run on 2026-12-23 at `685fc8c`, on Windows with Node 26.12.1.
   shown), and the example (hero wins at beat 8, fervour 18). Texts read in the output, exit code 0.
   No fulfilling script of contract 3 is given here, so as not to spoil the replay.
 - No slower suite exists (no integration, end-to-end or build budget).
-- **CI: no evidence.** The branch is on GitHub, but GitHub lists no workflow and no run, although
-  `.github/workflows/ci.yml` should run on every push. Cause not looked for.
+- **CI: green** on 2026-12-23 (run 51354850535, `verify` and `mutation`), after Actions was turned off and on again.
+  It had never run before that.
 
 ### Mutation testing
 
@@ -249,19 +249,19 @@ be written; ADR-0004 has an outdated context (follow-ups).
 
 ## Human · play notes
 
-- Date played:
-- Contract 1:
-- Contract 2:
-- Contract 3:
-- A contract already fulfilled, replayed to do better (yes or no, which one):
-- Wish to go on (yes or no):
+- Date played: 2026-12-23, the day milestone 1 was finished. The replay on another day was not done.
+- Contract 1: no separate note.
+- Contract 2: no separate note.
+- Contract 3: no separate note.
+- A contract already fulfilled, replayed to do better (yes or no, which one): not recorded. Overall feeling: real replay value, but this is an impression, not an observed replay.
+- Wish to go on (yes or no): yes. Still raw in the terminal, but real potential: a puzzle of organisation, about finding the perfect combination.
 
 ## Human · trial with a new player
 
 - Status: not done.
-- When:
+- When: at gate C of milestone 2, on the first web version that can be shared, before any later milestone.
 
 ## Human · decision
 
-- Budget (three weeks, 20 plan lines):
-- Decision (go, rework once, or stop), and why:
+- Budget (three weeks, 20 plan lines): three weeks met (two days). 13 lines used. Milestone 2 needs 8, so the limit goes from 20 to 24, 3 of them kept for lines that must be split. Hours not recorded.
+- Decision (go, rework once, or stop), and why: **go**. The rules stay as they are. Next comes the web page, a boxed board game, before the referee and contracts 4 to 6: its mock-up was tried and liked on 2026-12-23. Exception to product.md §1: I lift the rule of replaying on another day, so this gate does not prove that the wish to play lasts. The questions above were read with their answers and understood.
