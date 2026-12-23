@@ -220,12 +220,15 @@ of options (source: 06-jeu-en-boite.md). Reference images: `docs/cadrage/maquett
 - **Board**: one place per beat, its number, `Fin` on the last; nine or seven in a row on a computer, five per row on a phone.
   The chosen beat has a white frame.
 - **Card on the board**: illustration, name (`Frappe`, `Projection`, `Provoc'`, `Finisher`, `Comeback`, `Tombé`), hero token top
-  left, villain token top right, `+3` or `−3` bottom right when the fervour changes. A card to mend is askew, faded, with a `?`.
+  left, villain token top right, `+3` or `−3` bottom right when the fervour changes. The first card to mend is
+  blocked: in full colour, askew, red frame, red tag `Bloquée`. The next ones are straight and faded, with a paper tag `Attend`; their name
+  keeps its contrast. When the match is already over, all are faded with the tag `En trop`. No `?`. Reference images, which replace
+  maquette-3-a-revoir.png: `docs/cadrage/maquette-5-bloquee.png` and `maquette-6-bloquee-telephone.png`.
   The illustration of the last card of the match shows the condition of both wrestlers after it (REQ-44): stars for dazed, lying for
   down. No other sign on screen; the card's accessible name says the condition in words.
 - **Hand**: a pile per card, thicker with more copies, with their number in a corner (`×3`) from two copies up; an empty place once none is left. Raised if playable at the chosen beat, dimmed
   otherwise; a dimmed card can still be tapped, to learn why.
-- **Phone**: levels are hidden under the contract names, and the host's sentences hold in two lines, three at most for a hint, four for
+- **Phone**: levels are hidden under the contract names, and the host's sentences hold in two lines, three at most for a hint or a blocked card, four for
   the welcome with its hint. The host speaks in 14 px at least.
 - **Computer**: the cards of the hand are as large as the window allows once everything else is shown: about 130 px wide on 1280 × 800.
 
@@ -252,12 +255,26 @@ One or two short sentences. {W} is the wrestler who acts, {O} the opponent.
 | Pin, later near fall | Un… deux… Simplement deux ! La salle n'y croit plus. |
 | Pin, three count | Un… deux… trois ! C'est fini, {W} gagne ! |
 | The tension rose | adds: Ça gronde : tension {t} ! |
-| Cards to mend | adds: Mais la suite coince au temps {n}. |
+| Cards to mend | adds: Mais au temps {n}, {card} ne passe plus : {why}. |
+| Cards to mend, match already over | adds: Mais le match finit au temps {n} : la suite est en trop. |
 | A beat with a card is chosen | Temps {n} : quelle carte à la place de « {card} » ? La suite reste sur le plateau. |
 | Nothing can be played here (REQ-55) | Aucune carte ne passe ici. Change un temps plus tôt. |
 | A card on a later beat (REQ-63) | Le temps {n} vient d'abord. |
 | Match over, or every beat filled (REQ-09, REQ-10) | Le match est écrit. Touche une carte du plateau pour la changer. |
 | Any other refusal | The copy of Refusals above |
+
+{card}: la frappe, la projection, la provoc', le finisher, le comeback, le tombé. {why}, from `mendReason`, {W} being the wrestler of the
+blocked card:
+
+| Reason | {why} |
+| --- | --- |
+| The wrestler is down, or dazed | {W} est au sol; {W} est sonné |
+| No copy left | il n'en reste plus en main |
+| The opponent should be standing | {O} n'est pas debout |
+| The opponent should be dazed | {O} n'est pas sonné |
+| The opponent should be dazed or down | {O} n'est ni sonné ni au sol |
+| The opponent should be down | {O} n'est pas au sol |
+| Tension below 3 | il faut 3 de tension |
 
 Outcome, after the last sentence, then the strongest moment (`Le plus beau moment : temps 4, comeback du héros, +8.`):
 
@@ -276,4 +293,4 @@ cartes`.
 ## Rulebook
 
 Title `Règle du jeu`, button `Fermer`. The introduction (REQ-49) from « TON RÔLE » to « FERVEUR », then the moves of the hand (REQ-46), then:
-`Une carte de travers ne suit plus : change-la, ou change un temps plus tôt.`
+`Une carte bloquée ne suit plus : change-la, ou change un temps plus tôt. Celles qui attendent reprennent ensuite.`

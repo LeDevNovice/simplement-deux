@@ -60,7 +60,7 @@ docs/cadrage/03-pitch.md, unless marked).
 | Temps choisi | `chosenBeat` | On the page: where a tapped card is laid |
 | Carte relevée | `raised` | On the page: a card of the hand that can be laid at the chosen beat |
 | Poser une carte | `layCard` | On any beat up to the first one empty or to mend |
-| Carte de travers, à revoir | `toMend` | A kept card that no longer follows |
+| Carte à revoir : bloquée, en attente ou en trop | `toMend` | A kept card that no longer follows; the first one is blocked, the next ones wait |
 | Record | `record` | Best fervour of a fulfilled contract, on this device |
 | Règle du jeu | `rulebook` | |
 | Présentateur | `host` | Says what happens, on the page |

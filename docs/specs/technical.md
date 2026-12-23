@@ -21,7 +21,7 @@
 - No server, no account, no cost (source: 03-pitch.md §Contraintes, hypothesis).
 - On-screen text is French (source: 03-pitch.md §Contraintes, hypothesis; 00-capture.md « supposé »).
 - No real wrestler, name or brand; no blood (source: 01-probleme.md §Éthique).
-- Budget: six weeks at 5 to 8 hours a week, 24 plan lines at most (20 until 2026-12-23: milestone 2 has 10 lines, two of them added after M2.1 and M2.3 passed 400 changed lines, so 23 in all, and 1 is kept); milestone 1 playable within three
+- Budget: six weeks at 5 to 8 hours a week, 24 plan lines at most (20 until 2026-12-23: milestone 2 has 11 lines, two of them added after M2.1 and M2.3 passed 400 changed lines and one after the trial of M2.5, so 24 in all: none is kept, and M2.7 is cut first); milestone 1 playable within three
   weeks, or stop and rescope (source: 03-pitch.md §Appétit, hypothesis).
 
 ## 2. Architecture

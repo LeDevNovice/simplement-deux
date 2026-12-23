@@ -17,7 +17,7 @@ Origine des lignes : `[dit]` Grégory, `[mesuré]` sur la maquette, `[hypothèse
 4. La ferveur est un pion sur une piste, avec l'objectif et le maximum marqués.
 5. La tension se lit en flammes, le souffle en jetons sur chaque carte posée.
 6. Un présentateur commente chaque coup et donne le résultat.
-7. Remplacer une carte garde la suite. Ce qui ne s'enchaîne plus est posé de travers avec un « ? ».
+7. Remplacer une carte garde la suite. Précisé le 23/12/2026 après l'essai de M2.5 : la première carte qui ne passe plus est bloquée, en rouge, les suivantes attendent, et le présentateur dit pourquoi.
 
 ## Ce qui est abandonné
 

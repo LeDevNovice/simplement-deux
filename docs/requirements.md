@@ -168,8 +168,10 @@ REQ-51, REQ-52 and REQ-54 are for the terminal only. (source: 06-jeu-en-boite.md
   to mend, and do not count in the match. (source: 06-jeu-en-boite.md §Ce qui est décidé, 7)
 - **REQ-63** If the player lays a card on a beat after the first beat that is empty or to mend, then the game shall
   refuse it with the reason that an earlier beat comes first. (source: 04-ux-web.md; hypothesis)
-- **REQ-64** While cards are to mend, the game shall show them askew at their beat, and name the first
-  such beat. (source: 06-jeu-en-boite.md §Ce qui est décidé, 7)
+- **REQ-64** While cards are to mend, the game shall show the first one as blocked and the others as waiting, at
+  their beat, and say why the first one is refused; when the match is already over, it shall show them all as left over.
+  (source: trial of 2026-12-23 after M2.5, which found four askew cards with a "?" hard to understand; replaces
+  06-jeu-en-boite.md §Ce qui est décidé, 7)
 - **REQ-65** The game shall raise in the hand every card it would accept at the chosen beat, and no other.
   (source: 06-jeu-en-boite.md §Ce qui est décidé, 3)
 - **REQ-66** When the player taps a card of the hand that is not raised, the game shall say why, with the

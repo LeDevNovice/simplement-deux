@@ -151,8 +151,8 @@ Empty state: a freshly picked contract has an empty script; running it is refuse
    the host's first sentence.
 2. The cards that can be played are raised. The player taps one: it lands on the chosen beat, the pawn moves, the host
    says what happened. A card that cannot be played says why.
-3. The player taps a beat to change its card. The cards after it stay on the board; those that no longer follow
-   go askew, and the host says from which beat.
+3. The player taps a beat to change its card. The cards after it stay on the board; the first that no longer
+   follows is blocked, the next ones wait, and the host says why.
 4. When the match is over or every beat is filled, the host gives the outcome and invites the player to do better: see the match
    again, clear the board, or take the next contract.
 5. The best fervour of each contract stays beside its name.
@@ -357,6 +357,10 @@ Values computed with the rules of §2 and checked against the cadrage's figures 
   H: strike, H: finisher, H: pin, then H: strike shows ×2, and the place of H: finisher is empty.
 - **AC-74** (REQ-82) Given the AC-20 script on the board, when the player chooses beat 4, then H: strike, H: comeback, H: finisher,
   V: strike show ×2, and V: slam shows no number.
+- **AC-75** (REQ-64) On the board of AC-55, beat 4 is blocked, beats 5 to 7 wait, and the host ends with « Mais au temps 4, le tombé
+  ne passe plus : le méchant n'est pas au sol. ». On the board of AC-57, he ends with « Mais au temps 6, le finisher ne passe plus : il
+  n'en reste plus en main. ». On the board of AC-58, beat 7 is left over, and he ends with « Mais le match finit au temps 6 : la suite
+  est en trop. ».
 
 ## 5. Out of scope
 
