@@ -1,0 +1,720 @@
+/* The boxed game on its felt table (design.md › Web page › Look). */
+:root {
+  --felt: #1f6b5a;
+  --dark-felt: #195747;
+  --paper: #fff8e8;
+  --ink: #2a1a1f;
+  --hero: #1f6fb8;
+  --villain: #cf3b34;
+  --yellow: #ffc53d;
+  --wood: #e9b872;
+  --wood-edge: #c98f45;
+  --wood-place: #d9a35a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--felt);
+  color: #fff;
+  font:
+    600 18px/1.35 Grandstander,
+    sans-serif;
+}
+
+h1,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+}
+
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 16px;
+  width: min(760px, 100% - 28px);
+  margin: 4vh auto;
+  padding: 40px clamp(20px, 3vw, 34px) 34px;
+  border-radius: 16px;
+  background: var(--villain);
+  box-shadow:
+    0 14px 0 #8f211d,
+    0 24px 40px rgb(0 0 0 / 35%);
+  text-align: center;
+}
+
+.box h1 {
+  color: var(--yellow);
+  font:
+    400 clamp(34px, 9.7vw, 84px) / 1 Chango,
+    sans-serif;
+}
+
+.box img {
+  width: 100%;
+}
+
+.box p {
+  max-width: 270px;
+  text-wrap: balance;
+}
+
+.box button {
+  padding: 8px 26px;
+  background: var(--yellow);
+  box-shadow: 0 4px 0 #a9742a;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+small {
+  display: block;
+  font-size: 14px;
+}
+
+.table {
+  display: grid;
+  gap: 12px;
+  width: min(1152px, 100% - 28px);
+  margin: 10px auto;
+}
+
+/* The contracts and the tools on one line, the goal under them (maquette-5-bloquee.png). */
+.top {
+  display: grid;
+  grid-template-areas:
+    "contracts tools"
+    "goal goal";
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.contracts {
+  grid-area: contracts;
+}
+
+.tools {
+  display: flex;
+  grid-area: tools;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.goal {
+  grid-area: goal;
+}
+
+/* Annuler and Ranger les cartes: paper buttons (maquette-3-a-revoir.png). */
+.tool {
+  padding: 6px 16px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 #c9b998;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.tool:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.contracts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.contracts button {
+  padding: 6px 8px;
+  background: var(--dark-felt);
+  color: #fff;
+  line-height: 1.15;
+}
+
+.contracts button[aria-pressed="true"] {
+  background: var(--yellow);
+  box-shadow: 0 4px 0 var(--wood-edge);
+  color: var(--ink);
+}
+
+.table h1 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 14px;
+}
+
+.goal h1,
+.goal p {
+  width: auto;
+  margin: 0;
+}
+
+.flames {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+
+/* A drop with its point up: a flame, lit in yellow, otherwise only outlined. */
+.flame {
+  width: 14px;
+  height: 14px;
+  margin: 4px 3px 0;
+  border: 2px solid #5fa898;
+  border-radius: 50% 0 50% 50%;
+  rotate: -45deg;
+}
+
+.flame.lit {
+  border-color: #e0901f;
+  background: var(--yellow);
+}
+
+.track,
+.board {
+  border-radius: 14px;
+  background: var(--wood);
+  box-shadow: 0 5px 0 var(--wood-edge);
+}
+
+.track {
+  display: grid;
+  margin-top: 20px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.track span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.track .blank {
+  background: rgb(255 248 232 / 45%);
+}
+
+.track .target {
+  background: var(--villain);
+  color: #fff;
+}
+
+.track .maximum {
+  background: var(--yellow);
+}
+
+/* The pawn stands on its place: a head on a body, both ink. */
+.pawn {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: 22px;
+  height: 30px;
+  translate: -50% 0;
+  border-radius: 11px 11px 4px 4px;
+  background: #22334a;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 30%);
+}
+
+.pawn::before {
+  position: absolute;
+  top: -12px;
+  left: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #22334a;
+  content: "";
+}
+
+.board {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  padding: 10px;
+  list-style: none;
+}
+
+.board li {
+  display: grid;
+  height: 216px;
+  border-radius: 12px;
+  background: var(--wood-place);
+  box-shadow: inset 0 3px 0 var(--wood-edge);
+  color: #6b4a24;
+  font:
+    400 32px / 1.2 Chango,
+    sans-serif;
+  text-align: center;
+}
+
+.board small {
+  color: #6e1f1f;
+  font:
+    800 16px/1.2 Grandstander,
+    sans-serif;
+}
+
+.board li > button {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-content: center;
+  min-height: 0;
+  padding: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+}
+
+.board li[aria-current] {
+  outline: 4px solid #fff;
+}
+
+.board li:has(.card) > button {
+  place-content: stretch;
+}
+
+.board li:has(.card) {
+  background: none;
+  box-shadow: none;
+}
+
+.card {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--villain);
+  color: #fff;
+  font:
+    800 16px/1.5 Grandstander,
+    sans-serif;
+  text-align: center;
+}
+
+.card.hero {
+  background: var(--hero);
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.board [role="img"] {
+  position: relative;
+  min-height: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgb(0 0 0 / 30%);
+  rotate: -1deg;
+}
+
+.board li:nth-child(even) [role="img"] {
+  rotate: 1deg;
+}
+
+/* The first card to mend: in full colour, askew, red frame; the next ones straight and faded, their name kept readable
+   (design.md › Card on the board). */
+.board .to-mend.blocked {
+  outline: 4px solid var(--villain);
+  rotate: 6deg;
+}
+
+.board li:nth-child(even) .to-mend.blocked {
+  rotate: -6deg;
+}
+
+.board .to-mend:is(.waiting, .left-over) {
+  rotate: 0deg;
+}
+
+.to-mend:is(.waiting, .left-over) img {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}
+
+.mend {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 30%);
+  color: var(--ink);
+  font:
+    800 14px/1.3 Grandstander,
+    sans-serif;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.blocked .mend {
+  background: var(--villain);
+  color: #fff;
+}
+
+/* Stamina: hero round token top left, villain square token top right (design.md › Look). */
+.token,
+.gain {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  color: #fff;
+  font:
+    800 14px/1 Grandstander,
+    sans-serif;
+}
+
+.token.hero {
+  top: 6px;
+  left: 6px;
+  border-radius: 50%;
+  background: var(--hero);
+}
+
+.token.villain {
+  top: 6px;
+  right: 6px;
+  border-radius: 4px;
+  background: var(--villain);
+}
+
+.gain {
+  right: 6px;
+  bottom: 30px;
+  border-color: var(--ink);
+  border-radius: 13px;
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+/* One row of piles on a computer, each as wide as the row allows, 130 px at most (design.md › Screens, Computer). */
+.hand {
+  --wide: min(130px, (100cqi - 24px - (var(--piles) - 2) * 8px) / var(--piles));
+  container-type: inline-size;
+}
+
+.hand,
+.hand div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 24px;
+}
+
+.hand div {
+  gap: 8px;
+}
+
+.hand button {
+  position: relative;
+  width: var(--wide);
+  height: calc(var(--wide) * 1.4);
+  padding: 0;
+  border-radius: 12px;
+  background: none;
+  /* The copies under the first one: a thicker pile. */
+  box-shadow: calc(var(--under) * 2px) calc(var(--under) * -2px) 0 #f3cfc4;
+}
+
+.hand .raised {
+  translate: 0 -6px;
+}
+
+/* Only the picture and the colour go dark: the name stays easy to read. */
+.hand .dimmed {
+  box-shadow: calc(var(--under) * 2px) calc(var(--under) * -2px) 0 #8d948a;
+}
+
+.dimmed img {
+  filter: brightness(0.5) saturate(0.6);
+}
+
+.dimmed .card {
+  background: color-mix(in srgb, var(--villain), #000 45%);
+}
+
+.dimmed .card.hero {
+  background: color-mix(in srgb, var(--hero), #000 45%);
+}
+
+.copies {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    800 14px/1.4 Grandstander,
+    sans-serif;
+}
+
+.hand .used-up {
+  border: 3px dashed #3f8f9c;
+  box-shadow: none;
+}
+
+.host {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.bubble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.bubble p {
+  flex: 1 1 320px;
+}
+
+.outcome {
+  display: block;
+  margin-top: 4px;
+  font-weight: 800;
+}
+
+.bubble .main {
+  padding: 6px 16px;
+  background: var(--yellow);
+  box-shadow: 0 4px 0 #a9742a;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* The rulebook: a sheet of card paper over the table, read top to bottom (design.md › Rulebook). */
+.rulebook {
+  width: min(640px, 100% - 20px);
+  max-height: calc(100% - 20px);
+  margin: auto;
+  padding: 16px 20px;
+  border: none;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.rulebook::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+/* Fermer beside the title, where the reading starts and the focus lands. */
+.rulebook header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rulebook h2 {
+  margin: 0;
+  font-family: Chango, sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.rulebook h3 {
+  margin: 12px 0 4px;
+  font-size: 16px;
+}
+
+.rulebook p,
+.rulebook dl {
+  margin: 0 0 6px;
+}
+
+.rulebook dt {
+  display: inline;
+  font-weight: 800;
+}
+
+.rulebook dt::after {
+  content: " ";
+}
+
+.rulebook dd {
+  display: inline;
+  margin: 0;
+}
+
+.rulebook .main {
+  padding: 6px 16px;
+  background: var(--yellow);
+  box-shadow: 0 4px 0 #a9742a;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.rulebook .main:focus-visible {
+  outline-color: var(--ink);
+}
+
+@media (max-width: 700px) {
+  .contracts .level {
+    display: none;
+  }
+
+  /* Tight enough that a long name in two lines and its record still leave the hand in the window (REQ-74, REQ-78). */
+  .contracts button {
+    padding: 3px 6px;
+    font-size: 14px;
+    line-height: 1.05;
+  }
+
+  .table {
+    gap: 8px;
+    width: calc(100% - 20px);
+    margin-top: 8px;
+  }
+
+  /* The contracts alone, then the tools right of the goal (maquette-6-bloquee-telephone.png); the tools wrap under one
+     another rather than narrow the goal. */
+  .top {
+    grid-template-areas:
+      "contracts contracts"
+      "goal tools";
+  }
+
+  .tools {
+    max-width: 150px;
+  }
+
+  .tool {
+    height: 44px;
+    padding: 6px 12px;
+    font-size: 16px;
+  }
+
+  .table h1 {
+    font-size: 16px;
+  }
+
+  /* Just the room of the pawn's head above the track. */
+  .track {
+    gap: 1px;
+    margin-top: 14px;
+    font-size: 13px;
+  }
+
+  .board {
+    grid-template-columns: repeat(5, 1fr);
+    grid-auto-flow: row;
+  }
+
+  .board li {
+    height: 80px;
+    font-size: 24px;
+  }
+
+  .host {
+    grid-template-columns: 32px 1fr;
+    gap: 4px;
+  }
+
+  .bubble {
+    padding: 6px;
+  }
+
+  .host p {
+    flex-basis: 220px;
+    font-size: 14px;
+  }
+
+  .card {
+    font-size: 13px;
+    letter-spacing: -0.4px;
+  }
+
+  .token,
+  .gain {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 2px;
+    border-width: 1px;
+    font-size: 13px;
+  }
+
+  .token.hero,
+  .token.villain {
+    top: 3px;
+  }
+
+  .token.hero {
+    left: 3px;
+  }
+
+  .token.villain {
+    right: 3px;
+  }
+
+  .gain {
+    right: 3px;
+    bottom: 22px;
+  }
+
+  .hand {
+    row-gap: 6px;
+  }
+
+  .hand div {
+    gap: 6px;
+  }
+
+  .hand button {
+    width: 66px;
+    height: 92px;
+  }
+}

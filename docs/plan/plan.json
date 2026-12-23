@@ -128,6 +128,90 @@
           "humanGate": "B"
         }
       ]
+    },
+    {
+      "id": "M2",
+      "title": "The boxed game in a browser",
+      "lines": [
+        {
+          "id": "M2.1",
+          "message": "build: open the boxed game in a browser",
+          "content": "The web tool chain of ADR-0005, crossed from end to end by one thin slice. Dependencies, exact versions: react and react-dom 19.3.1; dev: vite 8.4.3, @playwright/test 1.66.0, @types/react 19.3.4, @types/react-dom 19.3.0, @fontsource/chango and @fontsource/grandstander 5.3.1. Scripts `web` (vite), `build` (vite build), `preview` (vite preview --strictPort), `e2e` (vite build, then playwright test). `index.html` (French), `vite.config.ts` with `base: \"./\"`, `playwright.config.ts` with two projects, 1280 × 800 and 390 × 740, over the built page. `src/web/vite-env.d.ts` references `vite/client`: without it, TypeScript 7 refuses style imports. `test-results/` in `.gitignore` and `.prettierignore`. The box and its lid; behind it, the table with the three contracts, the goal, the empty board and the host with the hint. No card yet. REQ-58, REQ-60, REQ-81; AC-52 (box only), AC-53 (without the hand), AC-72 (page load). design.md › Web page › Look, Screens.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with one test that opens the box, picks « Le comeback » and reads « Le héros doit gagner au temps 9. Amène le pion jusqu'à 20 ! » and its hint, and one that fails if a request leaves the page's address; `dist/index.html` holds no address starting with `/`",
+          "status": "done"
+        },
+        {
+          "id": "M2.2",
+          "message": "feat: change one card and keep the others",
+          "content": "In `domain/`, the board of technical.md §4: `Board`, the cards of the match and the cards to mend, built only from the existing checks, so that no rule is written twice; the reason `earlierBeatFirst`. In `application/` and `index.ts`: `startBoard`, `layCard`, `listLayable`, `viewBoard`, with exactly the signatures of technical.md §4. The terminal says nothing new, but its French reasons must stay exhaustive. No page change. REQ-61, REQ-62, REQ-63, REQ-65 (list), REQ-72 (engine); AC-54 to AC-59, AC-61 (list).",
+          "verification": "`node scripts/harness/verify.mjs` is green, with a test that, on every script fulfilling « Premier soir », replaces each beat by each layable card and finds the same match as cards placed one by one with `placeCard`; `pnpm -s exec stryker run --force` stays above the break threshold and `board.ts` has no survivor left unexplained in the progress note",
+          "status": "done"
+        },
+        {
+          "id": "M2.3",
+          "message": "feat: play cards from the hand to the board",
+          "content": "The hand and the cards of the board with the illustrations of `src/web/art/`; the chosen beat; the raised and the dimmed cards; a tap lays the card or says why not; the host's sentence for each move (design.md › What the host says). The state of the table is a pure reducer in `src/web/`, tested with Vitest. Laying on an earlier beat, askew cards and the outcome come with M2.5. REQ-48, REQ-53, REQ-59, REQ-65, REQ-66, REQ-67 (chosen by the game); AC-52, AC-60.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with a test that taps the seven cards of AC-27 and finds them at their beats, and reads « Un… deux… Simplement deux ! » after the fourth; a test of AC-60; the progress note holds a screenshot path for each size, compared with maquette-2-plateau.png",
+          "status": "done"
+        },
+        {
+          "id": "M2.4",
+          "message": "feat: show the crowd, the tension and the stamina",
+          "content": "The pawn on the track, stopped on the last place above the maximum; the flames; the stamina tokens and the fervour on each card of the board; the number of copies on each pile of the hand. What they show comes from `viewBoard`. No motion yet. REQ-44, REQ-45, REQ-68, REQ-69, REQ-82; AC-62, AC-73. Reference: maquette-2-plateau.png.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with AC-62 and AC-73, and the seven cards of AC-27 bringing the pawn to 15; the progress note holds a screenshot path for each size, compared with maquette-2-plateau.png and maquette-4-telephone.png",
+          "status": "done"
+        },
+        {
+          "id": "M2.5",
+          "message": "feat: change a card and mend the match",
+          "content": "Tap a beat of the board to change its card; the kept cards stay, those to mend go askew and the host names the first one; the host suggests an earlier beat when nothing can be played; undo; clear the board. The buttons `Annuler` and `Ranger les cartes`. The outcome comes with M2.10. REQ-55, REQ-61, REQ-64, REQ-67, REQ-70, REQ-71; the boards of AC-54 to AC-58, AC-61, AC-63. On the page, the refusals of REQ-09 and REQ-10 read « Le match est écrit. Touche une carte du plateau pour la changer. » (design.md › What the host says), in place of the terminal's copy. The copies on each pile are counted from the chosen beat, no longer from the next empty one: REQ-82, AC-74.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with one test that builds the AC-20 script, lays H: comeback on beat 4, finds the 8 other cards in place and the pawn on 22, then undoes and finds it on 18; and one that follows AC-55 then AC-56, compared with maquette-3-a-revoir.png in the progress note",
+          "status": "done"
+        },
+        {
+          "id": "M2.11",
+          "message": "feat: say why the match stops following",
+          "content": "Change what M2.5 shows for the cards to mend, after the human's trial: the first one blocked, the next ones waiting, all left over once the match is over; the host says why, from `mendReason`. The accessible names follow (`; bloquée`, `; en attente`, `; en trop`, in place of `; à revoir`). The page only: no change in the module. REQ-64 was reworded: the tests that name it change with it, and keep its id. REQ-64; AC-75, and AC-55 to AC-58 as shown on the page. design.md › Web page › Screens, What the host says.",
+          "verification": "`node scripts/harness/verify.mjs` is green, with a unit test for each reason of the table of design.md; `pnpm e2e` is green on both screen sizes, with the three boards of AC-75; no `?` is left on a card; the progress note holds a screenshot path for each size, compared with maquette-5-bloquee.png and maquette-6-bloquee-telephone.png",
+          "status": "done"
+        },
+        {
+          "id": "M2.10",
+          "message": "feat: judge the match on the page",
+          "content": "The outcome by itself in the host's bubble, with every missing part and the strongest moment; the buttons `Défi suivant` and `Ranger les cartes` in the bubble. `Revoir le match` comes with M2.7. REQ-34, REQ-35, REQ-36, REQ-37, REQ-56, REQ-57, REQ-72; the outcomes of AC-54, AC-56 and AC-58 on the page. design.md › Web page › What the host says, Outcome. Cards left over always mean that the match ended early, so « Mais le match finit au temps n : la suite est en trop. » (M2.11) gives way to « Trop tôt… », never both: the test of AC-75 on the board of AC-58 changes with it.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with one test that builds the AC-20 script, lays H: comeback on beat 4 and reads « Match parfait, on ne fera jamais mieux ! » and « temps 4, comeback du héros, +8 »; and one that follows AC-58 and reads « Trop tôt : il fallait finir au temps 7, pas au temps 6. »",
+          "status": "done"
+        },
+        {
+          "id": "M2.9",
+          "message": "feat: fit every screen and play with the keyboard",
+          "content": "The layout: everything in the window on 1280 × 800 and 390 × 740, nothing sideways at 360; larger cards in the hand on a computer; the host in 14 px on a phone. Then the whole game with the keyboard alone, the focus always visible. REQ-78, REQ-79; AC-69, AC-70. design.md › Web page › Screens (Phone, Computer). Reference: maquette-4-telephone.png. The accessible name of each card of the match also says the condition of both wrestlers after it, in the words of the terminal (REQ-44). On a phone, `Annuler` and `Ranger les cartes` take no more room than their text needs, 44 px high.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with AC-69 measured at every beat of a full match of each contract, on both sizes, and AC-70 played with the keyboard alone",
+          "status": "done"
+        },
+        {
+          "id": "M2.6",
+          "message": "feat: keep the records and explain the rules",
+          "content": "The best fervour per contract, kept by `src/web/records.ts` under one versioned key; what is read back is checked before use. The rulebook (design.md › Rulebook). The terminal's introduction gets the corrected sentences on the tension and the comeback (design.md › Introduction). REQ-46, REQ-49, REQ-74, REQ-75, REQ-76; AC-65, AC-66, AC-67.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with AC-65 across a page load, AC-66 with storage that throws and with « abc », and AC-67; `printf 'q\\n' | pnpm -s play` shows « Le héros qui gagne ajoute ce qu'il en reste. »",
+          "status": "done"
+        },
+        {
+          "id": "M2.7",
+          "message": "feat: bring the table to life",
+          "content": "The match seen again beat by beat; the motion of the box, the cards and the pawn; the sounds and their button. First line to cut if the milestone runs late. REQ-31, REQ-73, REQ-77, REQ-80; AC-64, AC-68, AC-71.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with AC-64 (order of the pawn's places), AC-68 with a counted fake of the browser's sound, and AC-71 with the device asking for less motion",
+          "status": "todo"
+        },
+        {
+          "id": "M2.8",
+          "message": "docs: record the milestone 2 trial",
+          "content": "HUMAN CHECKPOINT C. The agent prepares the evidence pack `docs/plan/checkpoints/C.md` (skill close-milestone) and stops. Human: play the three contracts on a real phone and on a computer, listen to the sounds, put the built folder online for one person (technical.md §6), and have the game tried by someone who does not know it, without helping them, as product.md §1 says. Then decide: go on, rework once, or stop. Notes carry no name and no personal data.",
+          "verification": "`docs/plan/checkpoints/C.md` holds the evidence pack, the notes of the trial with a new player (what they understood alone, where they stopped, whether they played again), and the human's decision; `node scripts/harness/verify.mjs`, `pnpm e2e` and the CI run are green; committed by the human",
+          "status": "todo",
+          "humanGate": "C"
+        }
+      ]
     }
   ]
 }

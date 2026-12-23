@@ -1,6 +1,6 @@
 # ADR-0004 — Terminal interface with `node:readline/promises` for milestone 1
 
-- **Status**: Accepted
+- **Status**: Amended by ADR-0005 (the terminal stays, as a tool to try rules)
 - **Date**: 2026-12-22
 - **Sources**: 03-pitch.md §Les trois jalons (1, « Jouable en texte »; 3, « Page web »); conversation
   2026-12-22 (human chose a terminal Node interface); Node documentation, readline › Promises API (https://nodejs.org/docs/latest-v22.x/api/readline.html,

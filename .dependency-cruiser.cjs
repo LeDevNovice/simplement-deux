@@ -26,6 +26,19 @@ module.exports = {
       },
     },
     {
+      name: "page-through-the-index",
+      comment: "the web page reaches a module through its index.ts only (ADR-0005)",
+      severity: "error",
+      from: { path: "^src/web/" },
+      to: { path: "^src/modules/", pathNot: "^src/modules/[^/]+/index\\.ts$" },
+    },
+    {
+      name: "modules-ignore-the-page",
+      severity: "error",
+      from: { path: "^src/modules/" },
+      to: { path: "^src/web/" },
+    },
+    {
       name: "not-to-test",
       severity: "error",
       from: { pathNot: "\\.(test|spec)\\.ts$" },

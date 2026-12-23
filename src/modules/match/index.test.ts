@@ -1,15 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  type Board,
   type Card,
   type Draft,
   type MatchRun,
+  layCard,
   listContracts,
+  listLayable,
   listPlayable,
   placeCard,
   runMatch,
+  startBoard,
   startScript,
   takeBack,
+  viewBoard,
   viewDraft,
 } from "./index.ts";
 
@@ -442,5 +447,147 @@ describe("run the match", () => {
     runOf(draft);
     expect(draft).toEqual(aDraft("Premier soir", ...earlyWin));
     expect(takenBack(draft).script).toEqual(earlyWin.slice(0, 5));
+  });
+});
+
+/** The board after a card laid on a beat, which must be accepted. */
+function laid(board: Board, beat: number, card: Card): Board {
+  const next = layCard(board, beat, card);
+  if (next.tag === "refused")
+    throw new Error(`${card.wrestler} ${card.move} on beat ${beat}: ${next.reason}`);
+  return next;
+}
+
+/** A board of the contract named `name`, with `cards` laid from beat 1. */
+const aBoard = (name: string, ...cards: Card[]): Board =>
+  cards.reduce((board, card, index) => laid(board, index + 1, card), startBoard(aDraft(name).contract));
+
+/** The AC-27 script of "Premier soir". */
+const perfectFirstNight = [
+  villain("strike"),
+  ...(["strike", "finisher", "pin", "strike", "slam", "pin"] as const).map(hero),
+];
+
+describe("change one card on the board", () => {
+  it("REQ-61 starts with an empty match, nothing to mend and beat 1 to fill", () => {
+    const draft = aDraft("Premier soir");
+    expect(startBoard(draft.contract)).toEqual({ tag: "board", draft, toMend: [] });
+    expect(viewBoard(aBoard("Premier soir"))).toEqual({ beats: [], toMend: [], nextBeat: 1 });
+  });
+
+  it("REQ-61 shows each card laid with the match after it and the fervour it brought", () => {
+    const board = aBoard("Premier soir", ...perfectFirstNight.slice(0, 4));
+    const { beats, ...rest } = viewBoard(board);
+    expect(rest).toEqual({ toMend: [], nextBeat: 5 });
+    expect(beats.map(({ card }) => card)).toEqual(perfectFirstNight.slice(0, 4));
+    expect(beats.map(({ gain }) => gain)).toEqual([0, 1, 3, 3]);
+    expect(beats[2]?.view).toEqual(viewDraft(aDraft("Premier soir", ...perfectFirstNight.slice(0, 3))));
+    expect(beats[2]?.view).toMatchObject({ hero: standing(5), villain: down(2), tension: 1, fervour: 4 });
+  });
+
+  it("REQ-61 REQ-62 AC-54 replaces one card and keeps the 8 others", () => {
+    const script = perfectComeback.with(3, hero("strike"));
+    const before = aBoard("Le comeback", ...script);
+    expect(runOf(before.draft).outcome).toMatchObject({ tag: "fulfilled", fervour: 18 });
+    const board = laid(before, 4, hero("comeback"));
+    expect(board.draft.script).toEqual(perfectComeback);
+    expect(viewBoard(board).toMend).toEqual([]);
+    expect(runOf(board.draft)).toMatchObject({
+      outcome: { tag: "fulfilled", fervour: 22, perfectMatch: true },
+      strongestMoment: { beat: 4, raise: 8 },
+    });
+    expect(viewBoard(before).beats[3]?.card).toEqual(hero("strike"));
+  });
+
+  it("REQ-62 AC-55 puts aside the first kept card refused and all those after it", () => {
+    const board = laid(aBoard("Premier soir", ...perfectFirstNight), 3, hero("taunt"));
+    const { beats, ...rest } = viewBoard(board);
+    expect(beats.map(({ card }) => card)).toEqual([villain("strike"), hero("strike"), hero("taunt")]);
+    expect(beats[2]?.view).toMatchObject({ fervour: 2, tension: 1, villain: standing(5) });
+    expect(rest).toEqual({
+      toMend: perfectFirstNight.slice(3),
+      mendReason: "opponentNotDown",
+      nextBeat: 4,
+    });
+  });
+
+  it("REQ-61 REQ-62 AC-56 mends the match with one card, and the cards put aside follow again", () => {
+    const askew = laid(aBoard("Premier soir", ...perfectFirstNight), 3, hero("taunt"));
+    const board = laid(askew, 4, villain("strike"));
+    const { beats, ...rest } = viewBoard(board);
+    expect(rest).toEqual({ toMend: [] });
+    expect(beats.slice(4).map(({ card }) => card)).toEqual([hero("strike"), hero("slam"), hero("pin")]);
+    expect(beats[6]?.view.fervour).toBe(8);
+    expect(runOf(board.draft).outcome).toEqual({ tag: "failed", missing: [{ part: "didNotEnd" }] });
+  });
+
+  it("REQ-62 AC-57 puts aside a later card whose last copy is now used earlier", () => {
+    const later = (["strike", "slam", "pin", "strike", "finisher", "pin"] as const).map(hero);
+    const before = aBoard("Premier soir", villain("strike"), ...later);
+    expect(viewDraft(before.draft).fervour).toBe(14);
+    const { beats, ...rest } = viewBoard(laid(before, 3, hero("finisher")));
+    expect(beats).toHaveLength(5);
+    expect(beats[4]?.view.fervour).toBe(8);
+    expect(rest).toEqual({ toMend: [hero("finisher"), hero("pin")], mendReason: "noneLeft", nextBeat: 6 });
+  });
+
+  it("REQ-62 REQ-72 AC-58 judges the match that ended, with the card after it to mend", () => {
+    const before = aBoard("Premier soir", ...earlyWin.with(5, hero("taunt")), villain("strike"));
+    expect(viewDraft(before.draft).fervour).toBe(11);
+    const board = laid(before, 6, hero("pin"));
+    const { beats, ...rest } = viewBoard(board);
+    expect(beats[5]?.view).toMatchObject({ fervour: 14, villain: defeated });
+    expect(rest).toEqual({ toMend: [villain("strike")], mendReason: "matchOver" });
+    expect(runOf(board.draft).outcome).toEqual({ tag: "failed", missing: [{ part: "endedEarly", beat: 6 }] });
+  });
+
+  it("REQ-62 keeps the cards already to mend when an earlier beat changes again", () => {
+    const askew = laid(aBoard("Premier soir", ...perfectFirstNight), 3, hero("taunt"));
+    const board = laid(askew, 3, hero("finisher"));
+    expect(board).toEqual(aBoard("Premier soir", ...perfectFirstNight));
+  });
+
+  it("REQ-63 AC-59 refuses a card on a beat after the first one empty", () => {
+    const refused = { tag: "refused", reason: "earlierBeatFirst" };
+    expect(layCard(aBoard("Premier soir"), 3, hero("strike"))).toEqual(refused);
+    expect(layCard(aBoard("Premier soir"), 2, hero("strike"))).toEqual(refused);
+  });
+
+  it("REQ-63 refuses a card on a beat after the first one to mend", () => {
+    const askew = laid(aBoard("Premier soir", ...perfectFirstNight), 3, hero("taunt"));
+    expect(layCard(askew, 5, villain("strike"))).toEqual({ tag: "refused", reason: "earlierBeatFirst" });
+  });
+
+  it("REQ-62 refuses the new card by the match before its beat, not after it", () => {
+    const board = aBoard("Premier soir", ...perfectFirstNight);
+    expect(layCard(board, 2, hero("slam"))).toEqual({ tag: "refused", reason: "wrestlerDazed" });
+  });
+
+  it.each([
+    { cards: perfectFirstNight, beat: 8, reason: "matchOver" },
+    {
+      cards: [...earlyWin.slice(0, 5), hero("taunt"), villain("strike")],
+      beat: 8,
+      reason: "everyBeatFilled",
+    },
+  ])("REQ-62 refuses a card after the last beat with $reason", ({ cards, beat, reason }) => {
+    expect(layCard(aBoard("Premier soir", ...cards), beat, hero("strike"))).toEqual({
+      tag: "refused",
+      reason,
+    });
+  });
+
+  it("REQ-65 AC-61 lists the cards a filled beat accepts, seen right after that beat", () => {
+    const board = aBoard("Le comeback", ...perfectComeback);
+    expect(viewBoard(board).nextBeat).toBeUndefined();
+    const layable = listLayable(board, 4);
+    expect(layable.map(({ card }) => card)).toEqual([villain("strike"), hero("strike"), hero("comeback")]);
+    expect(layable[2]).toMatchObject({ copiesLeft: 2, view: { fervour: 8, tension: 0 } });
+  });
+
+  it("REQ-65 lists the cards of the first beat to mend, and none for a later beat", () => {
+    const askew = laid(aBoard("Premier soir", ...perfectFirstNight), 3, hero("taunt"));
+    expect(listLayable(askew, 4).map(({ card }) => card)).toEqual([villain("strike"), hero("strike")]);
+    expect(listLayable(askew, 5)).toEqual([]);
   });
 });

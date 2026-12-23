@@ -10,6 +10,10 @@
   "scripts": {
     "prepare": "node scripts/harness/install.mjs",
     "play": "node --experimental-strip-types src/modules/match/interface/main.ts",
+    "web": "vite",
+    "build": "vite build",
+    "preview": "vite preview --strictPort",
+    "e2e": "vite build && playwright test",
     "lint": "oxlint",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
@@ -21,17 +25,25 @@
     "check": "tsc --noEmit && oxlint && prettier . --check && depcruise src --config .dependency-cruiser.cjs && vitest run"
   },
   "devDependencies": {
+    "@fontsource/chango": "5.3.1",
+    "@fontsource/grandstander": "5.3.1",
+    "@playwright/test": "1.66.0",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@swc/core": "1.16.22",
     "@types/node": "26.6.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "dependency-cruiser": "18.8.0",
     "oxlint": "1.94.0",
     "prettier": "3.10.1",
     "typescript": "7.0.2",
+    "vite": "8.4.3",
     "vitest": "5.1.1"
   },
   "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "xstate": "5.33.5"
   }
 }
