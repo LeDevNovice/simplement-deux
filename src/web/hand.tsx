@@ -49,6 +49,7 @@ function Pile({ card, copies, raised, onTap }: PileProps) {
       onClick={() => onTap(card)}
     >
       {copies > 0 && <CardFace card={card} />}
+      {copies > 1 && <span className="copies">{`×${copies}`}</span>}
     </button>
   );
 }

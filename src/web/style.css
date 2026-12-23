@@ -121,6 +121,44 @@ small {
   font-weight: 800;
 }
 
+.goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 14px;
+  width: min(1152px, 100% - 28px);
+  margin: 10px auto;
+}
+
+.goal h1,
+.goal p {
+  width: auto;
+  margin: 0;
+}
+
+.flames {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+
+/* A drop with its point up: a flame, lit in yellow, otherwise only outlined. */
+.flame {
+  width: 14px;
+  height: 14px;
+  margin: 4px 3px 0;
+  border: 2px solid #5fa898;
+  border-radius: 50% 0 50% 50%;
+  rotate: -45deg;
+}
+
+.flame.lit {
+  border-color: #e0901f;
+  background: var(--yellow);
+}
+
 .track,
 .board {
   border-radius: 14px;
@@ -130,6 +168,7 @@ small {
 
 .track {
   display: grid;
+  margin-top: 22px;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 2px;
@@ -140,13 +179,14 @@ small {
 }
 
 .track span {
+  position: relative;
   display: grid;
   place-items: center;
   height: 28px;
   border-radius: 6px;
 }
 
-.track span:empty {
+.track .blank {
   background: rgb(255 248 232 / 45%);
 }
 
@@ -157,6 +197,30 @@ small {
 
 .track .maximum {
   background: var(--yellow);
+}
+
+/* The pawn stands on its place: a head on a body, both ink. */
+.pawn {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: 22px;
+  height: 30px;
+  translate: -50% 0;
+  border-radius: 11px 11px 4px 4px;
+  background: #22334a;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 30%);
+}
+
+.pawn::before {
+  position: absolute;
+  top: -12px;
+  left: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #22334a;
+  content: "";
 }
 
 .board {
@@ -224,6 +288,7 @@ small {
 }
 
 .board [role="img"] {
+  position: relative;
   min-height: 0;
   border-radius: 12px;
   box-shadow: 0 4px 6px rgb(0 0 0 / 30%);
@@ -232,6 +297,45 @@ small {
 
 .board li:nth-child(even) [role="img"] {
   rotate: 1deg;
+}
+
+/* Stamina: hero round token top left, villain square token top right (design.md › Look). */
+.token,
+.gain {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  color: #fff;
+  font:
+    800 14px/1 Grandstander,
+    sans-serif;
+}
+
+.token.hero {
+  top: 6px;
+  left: 6px;
+  border-radius: 50%;
+  background: var(--hero);
+}
+
+.token.villain {
+  top: 6px;
+  right: 6px;
+  border-radius: 4px;
+  background: var(--villain);
+}
+
+.gain {
+  right: 6px;
+  bottom: 30px;
+  border-color: var(--ink);
+  border-radius: 13px;
+  background: var(--yellow);
+  color: var(--ink);
 }
 
 .hand,
@@ -247,6 +351,7 @@ small {
 }
 
 .hand button {
+  position: relative;
   width: 104px;
   height: 146px;
   padding: 0;
@@ -275,6 +380,19 @@ small {
 
 .dimmed .card.hero {
   background: color-mix(in srgb, var(--hero), #000 45%);
+}
+
+.copies {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    800 14px/1.4 Grandstander,
+    sans-serif;
 }
 
 .hand .used-up {
@@ -311,6 +429,7 @@ small {
 
   .track {
     gap: 1px;
+    margin-top: 22px;
     font-size: 13px;
   }
 
@@ -337,6 +456,33 @@ small {
   .card {
     font-size: 13px;
     letter-spacing: -0.4px;
+  }
+
+  .token,
+  .gain {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 2px;
+    border-width: 1px;
+    font-size: 13px;
+  }
+
+  .token.hero,
+  .token.villain {
+    top: 3px;
+  }
+
+  .token.hero {
+    left: 3px;
+  }
+
+  .token.villain {
+    right: 3px;
+  }
+
+  .gain {
+    right: 3px;
+    bottom: 22px;
   }
 
   .hand div {

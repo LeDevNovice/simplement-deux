@@ -159,7 +159,7 @@
           "message": "feat: show the crowd, the tension and the stamina",
           "content": "The pawn on the track, stopped on the last place above the maximum; the flames; the stamina tokens and the fervour on each card of the board; the number of copies on each pile of the hand. What they show comes from `viewBoard`. No motion yet. REQ-44, REQ-45, REQ-68, REQ-69, REQ-82; AC-62, AC-73. Reference: maquette-2-plateau.png.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with AC-62 and AC-73, and the seven cards of AC-27 bringing the pawn to 15; the progress note holds a screenshot path for each size, compared with maquette-2-plateau.png and maquette-4-telephone.png",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M2.5",
