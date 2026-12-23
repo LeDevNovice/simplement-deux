@@ -44,7 +44,7 @@ export const contracts: readonly Contract[] = [
     },
   },
   {
-    name: "Le méchant gagne",
+    name: "La loi du plus fort",
     winner: "villain",
     finish: "pinfall",
     beats: 9,

@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { contracts } from "./contract.ts";
 
 describe("contracts of milestone 1", () => {
-  it("REQ-01 AC-01 offers Premier soir, Le comeback and Le méchant gagne, in this order", () => {
+  it("REQ-01 AC-01 offers Premier soir, Le comeback and La loi du plus fort, in this order", () => {
     expect(contracts.map(({ name, beats, target }) => ({ name, beats, target }))).toEqual([
       { name: "Premier soir", beats: 7, target: 13 },
       { name: "Le comeback", beats: 9, target: 20 },
-      { name: "Le méchant gagne", beats: 9, target: 13 },
+      { name: "La loi du plus fort", beats: 9, target: 13 },
     ]);
   });
 
@@ -38,7 +38,7 @@ describe("contracts of milestone 1", () => {
         },
       },
       {
-        name: "Le méchant gagne",
+        name: "La loi du plus fort",
         winner: "villain",
         finish: "pinfall",
         beats: 9,

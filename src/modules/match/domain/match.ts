@@ -7,11 +7,12 @@ type MatchContext = {
   readonly tension: number;
   readonly fervour: number;
   readonly firstFinisherDue: Readonly<Record<Wrestler, boolean>>;
+  readonly nearFalls: number;
 };
 
 /** A move played by a wrestler; the opponent is the other one; the comeback is the hero's only (product.md §2.3). */
 export type MatchEvent =
-  | { readonly type: "strike" | "slam" | "taunt" | "finisher"; readonly wrestler: Wrestler }
+  | { readonly type: "strike" | "slam" | "taunt" | "finisher" | "pin"; readonly wrestler: Wrestler }
   | { readonly type: "comeback"; readonly wrestler: "hero" };
 
 const match = setup({
@@ -29,6 +30,10 @@ function wrestler(self: Wrestler) {
     match.assign({
       stamina: ({ context }) => ({ ...context.stamina, [self]: Math.max(0, context.stamina[self] - amount) }),
     });
+  /** A down wrestler has 3 stamina at most (product.md §2.4), so the regain needs no cap. */
+  const regainStamina = match.assign({
+    stamina: ({ context }) => ({ ...context.stamina, [self]: context.stamina[self] + 1 }),
+  });
   return match.createStateConfig({
     initial: "standing",
     states: {
@@ -48,14 +53,24 @@ function wrestler(self: Wrestler) {
         },
       },
       down: {
-        on: { taunt: { guard: byOpponent, target: "standing" } },
+        on: {
+          taunt: { guard: byOpponent, target: "standing" },
+          pin: [
+            {
+              guard: ({ context, event }) => byOpponent({ event }) && context.stamina[self] === 0,
+              target: "defeated",
+            },
+            { guard: byOpponent, target: "standing", actions: regainStamina },
+          ],
+        },
       },
+      defeated: {},
     },
   });
 }
 
 /** What each move scores (product.md §2.3): tension for the villain, fervour for the hero. */
-const scores: Record<Exclude<MatchEvent["type"], "comeback">, Record<Wrestler, number>> = {
+const scores: Record<Exclude<MatchEvent["type"], "comeback" | "pin">, Record<Wrestler, number>> = {
   strike: { villain: 1, hero: 1 },
   slam: { villain: 1, hero: 2 },
   taunt: { villain: 2, hero: 1 },
@@ -85,6 +100,19 @@ const releaseTension = match.assign(({ context }) => ({
   tension: 0,
 }));
 
+export const opponentOf = (who: Wrestler): Wrestler => (who === "hero" ? "villain" : "hero");
+
+/** The fervour of a three count: 4, and the remaining tension when the hero wins (product.md §2.4). */
+const threeCount = match.assign(({ context, event }) => ({
+  fervour: context.fervour + 4 + (event.wrestler === "hero" ? context.tension : 0),
+}));
+
+/** The fervour of a near fall: 5 − the opponent's stamina before the regain for the first two, then −3 (product.md §2.4). */
+const nearFall = match.assign(({ context, event }) => ({
+  fervour: context.fervour + (context.nearFalls < 2 ? 5 - context.stamina[opponentOf(event.wrestler)] : -3),
+  nearFalls: context.nearFalls + 1,
+}));
+
 /** Tension and fervour, in their own region: a reaction at the root would be masked (technical.md §2). */
 const crowd = match.createStateConfig({
   on: {
@@ -93,6 +121,13 @@ const crowd = match.createStateConfig({
     taunt: { actions: score("taunt") },
     finisher: { actions: [score("finisher"), firstFinisher] },
     comeback: { actions: releaseTension },
+    pin: [
+      {
+        guard: ({ context, event }) => context.stamina[opponentOf(event.wrestler)] === 0,
+        actions: threeCount,
+      },
+      { actions: nearFall },
+    ],
   },
 });
 
@@ -104,11 +139,13 @@ export const matchMachine = match.createMachine({
     tension: 0,
     fervour: 0,
     firstFinisherDue: { hero: true, villain: true },
+    nearFalls: 0,
   },
+  // The crowd comes first: regions act in document order, and a near fall scores the stamina before the regain.
   states: {
+    crowd,
     hero: wrestler("hero"),
     villain: wrestler("villain"),
     referee: { initial: "watching", states: { watching: {} } },
-    crowd,
   },
 });

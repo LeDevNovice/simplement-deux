@@ -56,16 +56,18 @@ in their own region, and a test per scoring rule proves each one moves the fervo
 ## 4. Data and interfaces
 
 - **Contract**: typed constant data, one per contract: name, winner, finish, beats, target, maximum,
-  hand (copies per wrestler and move), key card.
+  hand (copies per wrestler and move).
 - **Card**: `{ wrestler: "hero" | "villain", move }`. **Script**: ordered list of cards, at most the
   contract's beats.
 - **Refusal**: a tagged value `{ tag: "refused", reason }`, part of the function's type, never an
-  exception (src/AGENTS.md › Conventions). `reason` is a closed union, one per REQ-05 to REQ-10,
+  exception (src/AGENTS.md › Conventions). `reason` is a closed union, one per unmet condition of REQ-05, one per REQ-06 to REQ-10,
   REQ-12 and REQ-43; the terminal adapter turns it into French.
 - **Play-by-play**: one entry per beat played: card, both conditions and staminas, tension, fervour.
 - **Outcome**: `fulfilled` (with fervour, target reached, perfect match) or `failed` (with every
   missing part: ended early at beat n, did not end, wrong winner). "Wrong finish" arrives with
   disqualification at milestone 2.
+- **Strongest moment**: the beat that raised the fervour the most and by how much, the earliest one if
+  several are equal, absent if none did. Part of `MatchRun`, beside the play-by-play and the outcome.
 - **Public interface** (`src/modules/match/index.ts`, the only way in, for the terminal and for any
   test outside the module). Values are plain data, never an XState snapshot. Changing it is a human
   decision (AGENTS.md › Boundaries).
@@ -75,11 +77,18 @@ in their own region, and a test per scoring rule proves each one moves the fervo
   startScript(contract: Contract): Draft
   placeCard(draft: Draft, card: Card): Draft | Refusal
   takeBack(draft: Draft, toBeat?: number): Draft | Refusal
-  viewDraft(draft: Draft): DraftView // conditions, staminas, tension, hand left; no fervour
+  viewDraft(draft: Draft): DraftView // conditions, staminas, tension, fervour, hand left
+  listPlayable(draft: Draft): readonly PlayableCard[] // { card, copiesLeft, view: DraftView once placed }
   runMatch(draft: Draft): MatchRun | Refusal // play-by-play and outcome
   ```
 
   `Draft` carries `tag: "draft"`, `MatchRun` carries `tag: "run"`. Beats count from 1.
+  `listPlayable` returns the cards `placeCard` would accept, and derives them from it: no rule is
+  written twice. Villain first, then the hero; moves in the order strike, slam, taunt, finisher,
+  comeback, pin. The terminal words an effect by comparing the view before and after, so the rules
+  stay in `domain/` and any later screen can reuse them. The hint and the example match are text of
+  the terminal: they live in `interface/`, and the example goes through the same public interface with
+  a contract of its own, absent from `listContracts`.
 - Versioning: none in milestone 1, since nothing is stored or shared. A rules version is added with
   saved progress and shared links (source: 03-pitch.md §Contraintes, milestone 3).
 
@@ -94,7 +103,7 @@ in their own region, and a test per scoring rule proves each one moves the fervo
 - Mutation testing (`pnpm mutate`) on `src/modules/match/domain/**`, already configured
   (`stryker.config.mjs`; `harness.config.json` › `runner.mutatePaths`).
 - The terminal adapter: tests on the line-to-use-case-to-text mapping with in-memory streams; the
-  go/no-go session of milestone 1 with Grégory's brother (source: 03-pitch.md §Arrêt ou suite).
+  go/no-go of milestone 1 by Grégory (product.md §1).
 
 ## 6. Operations
 
@@ -117,7 +126,7 @@ in their own region, and a test per scoring rule proves each one moves the fervo
 | Accounts, online leaderboard | Regular players compare their scores |
 | Daily level | A generator produces contracts judged good by hand |
 | Wrestler sound and animation | Game published, and feedback asks for it |
-| Referee bump, low blow, contracts 4 to 6, fervour explanations | Milestone 2, after the go decision of milestone 1 |
+| Referee bump, low blow, contracts 4 to 6 | Milestone 2, after the go decision of milestone 1 |
 | Web page, saved progress, shared link | Milestone 3; cut order if late: shared link first, then saved progress |
 
 (source: 03-pitch.md §No-gos; §Les trois jalons; §Ordre de coupe)
