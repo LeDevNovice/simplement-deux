@@ -164,7 +164,7 @@
         {
           "id": "M2.5",
           "message": "feat: change a card and mend the match",
-          "content": "Tap a beat of the board to change its card; the kept cards stay, those to mend go askew and the host names the first one; the host suggests an earlier beat when nothing can be played; undo; clear the board. The buttons `Annuler` and `Ranger les cartes`. The outcome comes with M2.10. REQ-55, REQ-61, REQ-64, REQ-67, REQ-70, REQ-71; the boards of AC-54 to AC-58, AC-61, AC-63. On the page, the refusals of REQ-09 and REQ-10 read « Le match est écrit. Touche une carte du plateau pour la changer. » (design.md › What the host says), in place of the terminal's copy.",
+          "content": "Tap a beat of the board to change its card; the kept cards stay, those to mend go askew and the host names the first one; the host suggests an earlier beat when nothing can be played; undo; clear the board. The buttons `Annuler` and `Ranger les cartes`. The outcome comes with M2.10. REQ-55, REQ-61, REQ-64, REQ-67, REQ-70, REQ-71; the boards of AC-54 to AC-58, AC-61, AC-63. On the page, the refusals of REQ-09 and REQ-10 read « Le match est écrit. Touche une carte du plateau pour la changer. » (design.md › What the host says), in place of the terminal's copy. The copies on each pile are counted from the chosen beat, no longer from the next empty one: REQ-82, AC-74.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with one test that builds the AC-20 script, lays H: comeback on beat 4, finds the 8 other cards in place and the pawn on 22, then undoes and finds it on 18; and one that follows AC-55 then AC-56, compared with maquette-3-a-revoir.png in the progress note",
           "status": "todo"
         },
@@ -178,7 +178,7 @@
         {
           "id": "M2.9",
           "message": "feat: fit every screen and play with the keyboard",
-          "content": "The layout: everything in the window on 1280 × 800 and 390 × 740, nothing sideways at 360; larger cards in the hand on a computer; the host in 14 px on a phone. Then the whole game with the keyboard alone, the focus always visible. REQ-78, REQ-79; AC-69, AC-70. design.md › Web page › Screens (Phone, Computer). Reference: maquette-4-telephone.png.",
+          "content": "The layout: everything in the window on 1280 × 800 and 390 × 740, nothing sideways at 360; larger cards in the hand on a computer; the host in 14 px on a phone. Then the whole game with the keyboard alone, the focus always visible. REQ-78, REQ-79; AC-69, AC-70. design.md › Web page › Screens (Phone, Computer). Reference: maquette-4-telephone.png. The accessible name of each card of the match also says the condition of both wrestlers after it, in the words of the terminal (REQ-44).",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with AC-69 measured at every beat of a full match of each contract, on both sizes, and AC-70 played with the keyboard alone",
           "status": "todo"
         },

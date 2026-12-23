@@ -221,6 +221,8 @@ of options (source: 06-jeu-en-boite.md). Reference images: `docs/cadrage/maquett
   The chosen beat has a white frame.
 - **Card on the board**: illustration, name (`Frappe`, `Projection`, `Provoc'`, `Finisher`, `Comeback`, `Tombé`), hero token top
   left, villain token top right, `+3` or `−3` bottom right when the fervour changes. A card to mend is askew, faded, with a `?`.
+  The illustration of the last card of the match shows the condition of both wrestlers after it (REQ-44): stars for dazed, lying for
+  down. No other sign on screen; the card's accessible name says the condition in words.
 - **Hand**: a pile per card, thicker with more copies, with their number in a corner (`×3`) from two copies up; an empty place once none is left. Raised if playable at the chosen beat, dimmed
   otherwise; a dimmed card can still be tapped, to learn why.
 - **Phone**: levels are hidden under the contract names, and the host's sentences hold in two lines, three at most for a hint, four for

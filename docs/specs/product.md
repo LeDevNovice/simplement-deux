@@ -355,6 +355,8 @@ Values computed with the rules of §2 and checked against the cadrage's figures 
 
 - **AC-73** (REQ-82) Given "Premier soir" just opened, then the pile H: strike shows ×3; when the player has laid V: strike,
   H: strike, H: finisher, H: pin, then H: strike shows ×2, and the place of H: finisher is empty.
+- **AC-74** (REQ-82) Given the AC-20 script on the board, when the player chooses beat 4, then H: strike, H: comeback, H: finisher,
+  V: strike show ×2, and V: slam shows no number.
 
 ## 5. Out of scope
 
