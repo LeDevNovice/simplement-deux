@@ -100,9 +100,16 @@
         },
         {
           "id": "M1.7",
-          "message": "feat: run the match and show the outcome",
-          "content": "`runMatch` in the public interface: the run refused while beats are empty and the match not over, the play-by-play of one entry per beat, the outcome of product.md §2.6 with every missing part, the script kept after the run. Terminal: the outcome shown by itself after the last card, with the strongest moment; `lancer` plays the match again, one line per beat, « Simplement deux ! » at each near fall, the three count and the outcome copy of design.md › Run and › Outcome. REQ-12, REQ-31, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-48 (run), REQ-56, REQ-57; AC-12, AC-19, AC-20, AC-23 to AC-28, AC-39, AC-40, AC-41, AC-50, AC-51.",
-          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '1\\nm frappe\\nh frappe\\nh finisher\\nh tombé\\nh frappe\\nh projection\\nh tombé\\nquitter\\n' | pnpm -s play` ends with « Match parfait ! Ferveur 15, objectif 13, maximum 15. » and « Moment le plus fort : temps 7, tombé du héros (ferveur +5). » (AC-50); with `lancer` added before `quitter`, 7 beat lines follow, with « Un… deux… Simplement deux ! » once and « Un… deux… trois ! Le héros gagne. », then the same outcome",
+          "message": "feat: run the match and judge the outcome",
+          "content": "`runMatch` in the public interface (technical.md §4), no terminal change: the run refused while beats are empty and the match not over, the play-by-play of one entry per beat, the outcome of product.md §2.6 with every missing part, the strongest moment, the draft left as it was. REQ-12, REQ-31, REQ-32, REQ-33, REQ-34, REQ-36, REQ-37, REQ-38, REQ-57; AC-12, AC-19, AC-20, AC-23 to AC-28, AC-39, AC-40, AC-51, as values, not as text.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); the AC tests go through `src/modules/match/index.ts` only",
+          "status": "todo"
+        },
+        {
+          "id": "M1.13",
+          "message": "feat: show the outcome and replay the match",
+          "content": "Terminal: the outcome shown by itself after the last card, with the strongest moment and the invitation to change the script (design.md › Outcome); `lancer` plays the match again, one line per beat, « Simplement deux ! » at each near fall, the three count, then the outcome (design.md › Run). The replies of design.md › Refusals to a number once the match is over or when nothing can be placed, and to `r 8` on a beat without a card. A test for the commentator's sentence when the villain wins by three count (left open by M1.12). REQ-09, REQ-10, REQ-11 (replies), REQ-12 (copy), REQ-31, REQ-35, REQ-48 (run), REQ-53, REQ-56, REQ-57; AC-41, AC-50.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `printf '1\\nm frappe\\nh frappe\\nh finisher\\nh tombé\\nh frappe\\nh projection\\nh tombé\\n1\\nr 8\\nlancer\\nquitter\\n' | pnpm -s play` shows, after the last card, « Match parfait ! Ferveur 15, objectif 13, maximum 15. » and « Moment le plus fort : temps 7, tombé du héros (ferveur +5). »; for `1`, « Le match est déjà fini. »; for `r 8`, « Il n'y a pas encore de carte au temps 8. »; for `lancer`, 7 beat lines, « Un… deux… Simplement deux ! » once, « Un… deux… trois ! Le héros gagne. », then the same outcome",
           "status": "todo"
         },
         {

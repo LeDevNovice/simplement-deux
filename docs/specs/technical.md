@@ -66,6 +66,8 @@ in their own region, and a test per scoring rule proves each one moves the fervo
 - **Outcome**: `fulfilled` (with fervour, target reached, perfect match) or `failed` (with every
   missing part: ended early at beat n, did not end, wrong winner). "Wrong finish" arrives with
   disqualification at milestone 2.
+- **Strongest moment**: the beat that raised the fervour the most and by how much, the earliest one if
+  several are equal, absent if none did. Part of `MatchRun`, beside the play-by-play and the outcome.
 - **Public interface** (`src/modules/match/index.ts`, the only way in, for the terminal and for any
   test outside the module). Values are plain data, never an XState snapshot. Changing it is a human
   decision (AGENTS.md › Boundaries).

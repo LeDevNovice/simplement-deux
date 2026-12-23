@@ -18,7 +18,7 @@
 | `q` (or `quitter`) | Leaves the game |
 
 Capital letters and accents are optional: `H TOMBE` works like `h tombé`. An empty line is ignored.
-The game never names a command that does not exist yet.
+The game never names a command that does not exist yet; the words of « Commandes : … » are free.
 
 ## Introduction (REQ-49)
 
@@ -155,6 +155,10 @@ After the moves: `La tension monte quand le méchant domine. Un catcheur sonné 
 | Script empty (REQ-43) | Le script est vide. |
 | Not understood (REQ-47) | Je n'ai pas compris. Commandes : … |
 | A number that is not listed | Tape un numéro de la liste. |
+| A number once the match is over, or every beat is filled | The refusal of REQ-09 or REQ-10 |
+| A number when nothing can be placed (REQ-55) | Aucune action possible. Retire des cartes. |
+| `r 8` while beat 8 has no card yet | Il n'y a pas encore de carte au temps 8. |
+| `r 0` | The game does not understand (REQ-47), so that a typing slip never empties the script |
 
 ## Run
 
@@ -164,9 +168,12 @@ After the moves: `La tension monte quand le méchant domine. Un catcheur sonné 
 
 ## Outcome
 
-Shown as soon as the match is over or every beat is filled (REQ-56), and after each run. The last line
-is always the strongest moment (REQ-57): `Moment le plus fort : temps 4, comeback du héros (ferveur +8).`
-Left out when no beat raised the fervour.
+Shown as soon as the match is over or every beat is filled (REQ-56), and after each run. Then comes the strongest
+moment (REQ-57): `Moment le plus fort : temps 4, comeback du héros (ferveur +8).`
+Left out when no beat raised the fervour. Then, to invite the player to do better:
+`Tape « r 4 » pour changer la suite, « lancer » pour revoir le match, « c » pour un autre contrat.`
+
+A contract missed for several reasons shows one line per reason.
 
 | Case | Copy |
 | --- | --- |
