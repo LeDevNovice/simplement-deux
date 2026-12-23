@@ -117,7 +117,7 @@
           "message": "test: prove every contract with the solver",
           "content": "The exhaustive solver in `domain/`, run as an ordinary test on every commit (technical.md §5): for each contract, the fulfilling scripts, the maximum fervour, the target out of reach without the key card, and every fulfilling script replayed twice with identical play-by-plays. The maximum of each contract in `domain/` is checked against it, not computed at run time. REQ-32, REQ-39, REQ-40, REQ-41; AC-24 (all fulfilling scripts), AC-29, AC-30, AC-31.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm vitest run src/modules/match/domain` passes the REQ-39, REQ-40 and REQ-41 tests with 14, 137 and 202 fulfilling scripts, maxima 15, 22 and 15, key-card peaks 12, 18 and 9, and the solver tests take under 5 s in total (technical.md §5)",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M1.9",
