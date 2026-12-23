@@ -3,7 +3,7 @@
 One testable rule per id, in the product's words. Ids are never reused or renumbered. Every id cited
 by a finished plan line must be named by at least one test (`scripts/harness/requirements-check.mjs`).
 
-> Milestone 1. Tables cited as §x.y live in `docs/specs/product.md` §2.
+> Milestones 1 and 2. Tables cited as §x.y live in `docs/specs/product.md` §2.
 > Acceptance cases: `docs/specs/product.md` §4.
 
 ## Contracts
@@ -143,3 +143,72 @@ by a finished plan line must be named by at least one test (`scripts/harness/req
   maximum. (source: 03-pitch.md §Les trois jalons, 1; §Pièges, « Changer un chiffre »)
 - **REQ-41** The solver shall find the target of each contract out of reach without its key card
   of §2.5. (source: 03-pitch.md §Pièges, « Les meilleurs scripts se ressemblent »; 02-recherche.md §H3)
+
+## Web page (milestone 2)
+
+The page plays the same match as the terminal. REQ-31, REQ-34 to REQ-37, REQ-44 to REQ-46, REQ-48 to REQ-50, REQ-53
+and REQ-55 to REQ-57 hold there too, with the wording and the look of design.md › Web page. REQ-12, REQ-43, REQ-47,
+REQ-51, REQ-52 and REQ-54 are for the terminal only. (source: 06-jeu-en-boite.md; conversation of 2026-12-23)
+
+### Box and contracts
+
+- **REQ-58** When the page opens, the game shall show the closed box with its name, its promise and the
+  button that opens it, and nothing to play yet. (source: 06-jeu-en-boite.md §Ce qui est décidé, 1)
+- **REQ-59** When the player opens the box, the game shall show "Premier soir" with an empty board, its
+  whole hand and the three contracts to choose from. (source: 06-jeu-en-boite.md §Ce qui est décidé, 1)
+- **REQ-60** When the player picks a contract on the page, the game shall show its winner, last beat, target,
+  maximum, hint, whole hand and an empty board. (source: 06-jeu-en-boite.md §Ce qui est décidé, 2 and 4)
+
+### Board
+
+- **REQ-61** When the player lays a card on a beat that already holds one, the game shall replace that card
+  only and keep the cards of every other beat. (source: 06-jeu-en-boite.md §Ce qui est décidé, 7)
+- **REQ-62** When a card is replaced, the game shall check the kept cards in order with the rules of
+  REQ-05 to REQ-10: the accepted ones stay in the match; the first refused one and all those after it are
+  to mend, and do not count in the match. (source: 06-jeu-en-boite.md §Ce qui est décidé, 7)
+- **REQ-63** If the player lays a card on a beat after the first beat that is empty or to mend, then the game shall
+  refuse it with the reason that an earlier beat comes first. (source: 04-ux-web.md; hypothesis)
+- **REQ-64** While cards are to mend, the game shall show them askew at their beat, and name the first
+  such beat. (source: 06-jeu-en-boite.md §Ce qui est décidé, 7)
+- **REQ-65** The game shall raise in the hand every card it would accept at the chosen beat, and no other.
+  (source: 06-jeu-en-boite.md §Ce qui est décidé, 3)
+- **REQ-66** When the player taps a card of the hand that is not raised, the game shall say why, with the
+  reason of REQ-42, and leave the board unchanged. (source: 06-jeu-en-boite.md §Ce qui est décidé, 3)
+- **REQ-67** The game shall choose by itself the first beat that is empty or to mend; the player may
+  choose any earlier beat instead. (source: 04-ux-web.md; hypothesis)
+- **REQ-68** The game shall show each card of the match at its beat, with the wrestler, the move, the
+  stamina of both wrestlers after that beat and the fervour that the beat brought. (source: 06-jeu-en-boite.md §Ce qui est décidé, 2 and 5)
+- **REQ-69** The game shall show the fervour as a pawn on a track that marks the target and the maximum, and the
+  tension as flames out of six. (source: 06-jeu-en-boite.md §Ce qui est décidé, 4 and 5)
+- **REQ-70** When the player undoes, the game shall bring back the board as it was before the last card
+  laid or the last clearing, as many times as there are changes since the contract was picked.
+  (source: 04-ux-web.md; hypothesis)
+- **REQ-71** When the player clears the board, the game shall give back an empty board for the same
+  contract. (source: maquette of 2026-12-23)
+- **REQ-72** When a match that ends leaves cards to mend after it, the game shall show the outcome of the match that ended.
+  (source: REQ-34 and REQ-62 combined; hypothesis)
+
+### Around the match
+
+- **REQ-73** When the player asks to see the match again, the game shall go through it beat by beat,
+  with the pawn and the host's sentence of each beat; any other action stops it. (source: maquette of 2026-12-23)
+- **REQ-74** When a contract is fulfilled, the game shall keep its highest fervour on this device and show it
+  beside the contract, also after the page is opened again. (source: 03-pitch.md §Les trois jalons, 3, reduced to the best fervour)
+- **REQ-75** If the device refuses to store, or gives back something unreadable, then the game shall be
+  played without records and without an error. (source: hypothesis)
+- **REQ-76** When the player opens the rulebook, the game shall show the role, the goal, what stamina,
+  tension and fervour are, how to mend a match, and one sentence for each move of the hand, without changing
+  the board. (source: trial of 2026-12-23, REQ-49 and REQ-46 on the page)
+- **REQ-77** While the sound is on, the game shall play a sound when a card is laid, when a card is refused and when a match
+  ends; when the player turns it off, it shall play none. (source: 06-jeu-en-boite.md; hypothesis)
+
+### For every player
+
+- **REQ-78** While the player builds a match, the game shall show the goal, the tension, the track, the
+  whole board and the whole hand without scrolling, on 1280 × 800 and on 390 × 740 (CSS pixels), and never scroll sideways from
+  360 wide. (source: 06-jeu-en-boite.md §Reste à vérifier)
+- **REQ-79** The game shall let the player do everything with the keyboard alone, with the focus always
+  visible, and give each card a name that says its wrestler, its move and its beat. (source: 05-direction-visuelle.md; hypothesis)
+- **REQ-80** Where the device asks for less motion, the game shall move nothing. (source: 05-direction-visuelle.md)
+- **REQ-81** The page shall ask nothing of any other site: no font, no tracker, no image from elsewhere.
+  (source: technical.md §1.2, no server and no cost)

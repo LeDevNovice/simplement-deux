@@ -13,7 +13,7 @@ docs/cadrage/03-pitch.md, unless marked).
 | --- | --- | --- |
 | Contrat | `Contract` | Winner, finish, beats, target, maximum, hand |
 | Vainqueur | `winner` | `"hero"` or `"villain"` |
-| Façon de finir, fin imposée | `finish` | `"pinfall"` in milestone 1; `"disqualification"` at milestone 2 |
+| Façon de finir, fin imposée | `finish` | `"pinfall"` in milestone 1; `"disqualification"` at milestone 3 |
 | Temps | `beat` | One card per beat; a contract has an exact number of beats |
 | Carte | `Card` | A wrestler and a move |
 | Cartes disponibles | `hand` | Copies left per wrestler and move |
@@ -25,15 +25,15 @@ docs/cadrage/03-pitch.md, unless marked).
 | Finisher | `finisher` | |
 | Comeback | `comeback` | Hero only |
 | Tombé | `pin` | |
-| Coup bas | `lowBlow` | Milestone 2 |
-| Percuter l'arbitre | `refereeBump` | Milestone 2 |
+| Coup bas | `lowBlow` | Milestone 3 |
+| Percuter l'arbitre | `refereeBump` | Milestone 3 |
 | Catcheur | `wrestler` | |
 | Héros | `hero` | |
 | Méchant | `villain` | |
 | L'autre | `opponent` | The opponent of the wrestler who acts |
 | Debout, sonné, au sol, vaincu | `condition`: `standing`, `dazed`, `down`, `defeated` | A wrestler's condition |
 | Souffle | `stamina` | 0 to 6 |
-| Arbitre | `referee` | `watching`; `knockedOut` at milestone 2 |
+| Arbitre | `referee` | `watching`; `knockedOut` at milestone 3 |
 | Tension | `tension` | 0 to 6 |
 | Ferveur | `fervour` | The score, 0 or more |
 | Objectif | `target` | Fervour to reach |
@@ -56,7 +56,13 @@ docs/cadrage/03-pitch.md, unless marked).
 | Commentaire | `commentary` | What a card does in the ring, then to the crowd |
 | Exemple commenté | `example` | A match with its own contract, told beat by beat, absent from the list |
 | Moment le plus fort | `strongestMoment` | The beat that raised the fervour the most |
+| Plateau | `Board` | On the page: the match, then the cards to mend |
+| Poser une carte | `layCard` | On any beat up to the first one empty or to mend |
+| Carte de travers, à revoir | `toMend` | A kept card that no longer follows |
+| Record | `record` | Best fervour of a fulfilled contract, on this device |
+| Règle du jeu | `rulebook` | |
+| Présentateur | `host` | Says what happens, on the page |
 
 ## Context map
 
-One module, `match` (domain, application, interface). No dependency between modules yet.
+One module, `match` (domain, application, interface), and the web page `src/web/`, which enters it through its index. No dependency between modules yet.

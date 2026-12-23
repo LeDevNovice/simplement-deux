@@ -1,6 +1,6 @@
 # Product specification
 
-> Milestone 1 only: "playable in text". Drafted with skill `draft-specs`, reviewed on 2026-12-22.
+> Milestone 1, "playable in text", then milestone 2, "the boxed game in a browser" (2026-12-23). Drafted with skill `draft-specs`, reviewed on 2026-12-22.
 > Sources: `docs/cadrage/` (cited by file and section) and the conversation of 2026-12-22.
 > On-screen words are French (see `CONTEXT.md`); this file uses the English glossary terms.
 
@@ -20,6 +20,11 @@
   on. Otherwise, rework the rules once, then play again or stop. He designed the game: this shows
   that he enjoys it, not that a new player understands it. That stays an open assumption, to be tested
   before any milestone that follows the first shareable version (source: conversation of 2026-12-23).
+- Milestone 2 asks whether a new player gets in: someone who does not know the game opens the box and plays "Premier soir" alone,
+  without help. Go on if they fulfil it, and play again to do better or take the next contract. Otherwise, rework the
+  page once (source: conversation of 2026-12-23; the threshold is a hypothesis).
+- The page comes before the referee and contracts 4 to 6, unlike 03-pitch.md §Les trois jalons: Grégory found the
+  terminal raw and the boxed game inviting (source: conversation of 2026-12-23; 06-jeu-en-boite.md).
 - The puzzle: the winner is decided in advance; the player scripts the match that gets that result
   and makes the crowd roar. Fulfilling a contract should be easy; raising the fervour should be hard
   (source: 03-pitch.md §Solution; 02-recherche.md §H1 et H2).
@@ -139,6 +144,21 @@ finisher, contract 3 peaks at 9 (source: review of 2026-12-22, two independent s
 7. The script is kept; the player changes it and runs again.
 
 Empty state: a freshly picked contract has an empty script; running it is refused (step 4).
+
+### J2 — Play the boxed game in a browser (source: 06-jeu-en-boite.md)
+
+1. The page shows the closed box. The player opens it and finds "Premier soir": an empty board, a full hand,
+   the host's first sentence.
+2. The cards that can be played are raised. The player taps one: it lands on the chosen beat, the pawn moves, the host
+   says what happened. A card that cannot be played says why.
+3. The player taps a beat to change its card. The cards after it stay on the board; those that no longer follow
+   go askew, and the host says from which beat.
+4. When the match is over or every beat is filled, the host gives the outcome and invites the player to do better: see the match
+   again, clear the board, or take the next contract.
+5. The best fervour of each contract stays beside its name.
+
+Errors: no card can be played at the chosen beat: the host suggests an earlier beat. Storage refused: the
+game goes on without records.
 
 ## 4. Acceptance cases
 
@@ -282,13 +302,66 @@ Values computed with the rules of §2 and checked against the cadrage's figures 
 - **AC-31** (REQ-41) Without the hero's finisher, contract 1 peaks at 12 < 13; without the hero's
   comeback, contract 2 peaks at 18 < 20; without the villain's finisher, contract 3 peaks at 9 < 13.
 
+### Web page
+
+"V:" and "H:" as above. The board is written as the list of its cards.
+
+- **AC-52** (REQ-58, REQ-59) Given the page just opened, then only the box can be used; when the player opens
+  it, then "Premier soir" shows 7 empty beats, 7 different cards in hand, and beat 1 is chosen.
+- **AC-53** (REQ-60) When the player picks "Le comeback", then the page shows 9 empty beats, winner hero, last beat 9,
+  target 20, maximum 22 and the hint of design.md › Hints.
+- **AC-54** (REQ-61, REQ-62) Given the AC-20 script on the board (fervour 18), when the player lays H: comeback
+  on beat 4, then the 8 other cards are kept, none is to mend, and the outcome is a perfect match, fervour 22, strongest
+  moment beat 4, +8.
+- **AC-55** (REQ-62, REQ-64) Given the AC-27 script on the board, when the player lays H: taunt on beat 3, then
+  beats 1 to 3 are the match (fervour 2, tension 1, villain standing with stamina 5), the 4 cards of beats 4 to 7 are to
+  mend, beat 4 is chosen, and the reason is that the villain is not down.
+- **AC-56** (REQ-61, REQ-62) Given the board of AC-55, when the player lays V: strike on beat 4, then no card is
+  to mend, the last three cards are still H: strike, H: slam, H: pin, fervour is 8, and the contract is failed because
+  the match did not end.
+- **AC-57** (REQ-62) Given "Premier soir" with V: strike, H: strike, H: slam, H: pin, H: strike, H: finisher, H: pin
+  (fervour 14), when the player lays H: finisher on beat 3, then beats 1 to 5 are the match (fervour 8), and
+  beats 6 and 7 are to mend because no hero finisher is left.
+- **AC-58** (REQ-62, REQ-72) Given "Premier soir" with H: strike, H: finisher, H: pin, H: strike, H: slam, H: taunt,
+  V: strike (fervour 11), when the player lays H: pin on beat 6, then the hero wins at beat 6 with fervour 14, beat 7
+  is to mend, and the contract is failed because the match ends at beat 6 instead of 7.
+- **AC-59** (REQ-63) Given an empty board, when a card is laid on beat 3, then it is refused because beat 1
+  comes first.
+- **AC-60** (REQ-65, REQ-66) Given "Premier soir" with V: strike on the board, then only V: taunt and H: strike are
+  raised; when the player taps H: slam, then the host says that a dazed wrestler can only strike or make a
+  comeback, and the board does not change.
+- **AC-61** (REQ-67) Given the AC-19 script on the board, then no beat is chosen; when the player taps beat 4, then
+  V: strike, H: strike and H: comeback are raised.
+- **AC-62** (REQ-68, REQ-69) Given "Premier soir" with V: strike, H: strike, H: finisher, H: pin, then the card of beat 3
+  shows hero 5, villain 2 and +3; the pawn is on 7, and one flame is lit.
+- **AC-63** (REQ-70, REQ-71) Given the result of AC-54, when the player undoes, then the board is the AC-20 script with
+  fervour 18; when the player clears it then undoes, then the same board is back.
+- **AC-64** (REQ-73) Given the AC-27 script on the board, when the player sees the match again, then the pawn goes
+  through 0, 1, 4, 7, 8, 10 and 15; laying or choosing anything stops it with the pawn on the fervour of the board.
+- **AC-65** (REQ-74) Given a perfect match on "Premier soir", then its record is 15, still 15 after the page is loaded again,
+  and still 15 after a match fulfilled with 13.
+- **AC-66** (REQ-75) Given storage that throws, or that holds "abc", when the page opens, then AC-27 can be played to its
+  end and no error is raised.
+- **AC-67** (REQ-76) Given a board with two cards, when the player opens the rulebook then closes it, then the same two
+  cards are there; on "Premier soir", it has no sentence for the comeback.
+- **AC-68** (REQ-77) Given the sound turned off, when a card is laid, refused, or ends the match, then no sound is
+  started.
+- **AC-69** (REQ-78) Given each contract, on 1280 × 800 and 390 × 740, when a match is built card by card, then at every
+  beat the goal, the tension, the track, the board and the hand are inside the window; on 360 × 740 the page never scrolls sideways.
+- **AC-70** (REQ-79) Given the keyboard alone, when the player opens the box and plays the AC-27 script, then the match is
+  perfect, and at each step the focused element shows its outline.
+- **AC-71** (REQ-80) Given a device that asks for less motion, when a card is laid, then no animation or transition runs.
+- **AC-72** (REQ-81) When the page is loaded and a match is played, then every request goes to the page's own address.
+
 ## 5. Out of scope
 
 For this version, deliberately absent (source: 03-pitch.md §No-gos):
 randomness; promotion or career management; real wrestlers, names or brands; tag, ladder or cage
 matches; ropes, ring-outs, count-outs; contract editor; accounts and online leaderboards; daily level;
-wrestler sound and animation. Also no blood (source: 01-probleme.md §Éthique).
+wrestlers that move inside their card, their voices. Also no blood (source: 01-probleme.md §Éthique).
 
-Later milestones, not this one (source: 03-pitch.md §Les trois jalons): referee bump and low blow,
-contracts 4 to 6 (milestone 2); web page, saved progress,
-shared script link (milestone 3).
+Milestone 2 leaves out: the commented example on the page (comes back if the new player does not understand the rulebook); a
+match in progress kept after the page is closed; drag and drop; new contracts or moves; a public release.
+
+Later milestones (source: 03-pitch.md §Les trois jalons, order changed on 2026-12-23): referee bump and low blow, contracts 4
+to 6 (milestone 3); shared script link (after it).

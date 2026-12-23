@@ -3,7 +3,9 @@
   "compilerOptions": {
     "noEmit": true,
     "types": ["node"],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "jsx": "react-jsx"
   },
-  "include": ["src", "*.config.ts"]
+  "include": ["src", "*.config.ts", "e2e"]
 }

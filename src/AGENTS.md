@@ -15,6 +15,11 @@ contexts. Boundaries are enforced by `.dependency-cruiser.cjs`.
 | `infrastructure/` | anything, to implement ports | Business rules |
 | `interface/` | application use cases | Logic beyond decode → use case → encode |
 
+`src/web/` is the web page (ADR-0005), outside the modules. It imports a module through its `index.ts` only, and holds no rule of the
+game: a rule missing there belongs in `domain/`. Text and look: `docs/specs/design.md` › Web page. `src/web/art/` is given by the
+human: use it, never change it. `verify.mjs` does not open a browser: before committing a line that changes the page, run `pnpm e2e` too
+and show its output.
+
 ## Conventions
 
 - Errors are values with a tag, part of the function's type; exceptions only for defects.
