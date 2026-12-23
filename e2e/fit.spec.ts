@@ -163,6 +163,42 @@ test.describe("on a phone", () => {
     expect(undoBox?.x).toBeGreaterThanOrEqual((goal?.x ?? 0) + (goal?.width ?? 0));
     expect(undoBox?.y).toBeLessThan((goal?.y ?? 0) + (goal?.height ?? 0));
   });
+
+  /** The records the device holds before the page opens; the perfect match of AC-27 keeps the first one anyway. */
+  const recordsHeld = {
+    "the record of « Premier soir »": undefined,
+    "a record on each contract": '{"Premier soir":15,"Le comeback":22,"La loi du plus fort":20}',
+  };
+
+  for (const [records, held] of Object.entries(recordsHeld))
+    test(`REQ-78 REQ-74 AC-55 with ${records}, a blocked card, its sentence in three lines and Règles beside Annuler, the hand stays in the window`, async ({
+      page,
+    }) => {
+      if (held !== undefined)
+        await page.addInitScript(
+          (text) => window.localStorage.setItem("simplement-deux.records.v1", text),
+          held,
+        );
+      await openBox(page);
+      for (const card of matches[0]?.cards ?? []) await pile(page, card).click();
+      await page.getByRole("list", { name: "Plateau" }).getByRole("button").nth(2).click();
+      await pile(page, "Héros, provocation").click();
+
+      const host = page.getByRole("status");
+      await expect(host).toHaveText(/le tombé ne passe plus : le méchant n'est pas au sol\.$/);
+      const lines = await host.evaluate((sentence) => {
+        const text = document.createRange();
+        text.selectNodeContents(sentence);
+        return new Set([...text.getClientRects()].map(({ bottom }) => Math.round(bottom))).size;
+      });
+      expect(lines).toBe(3);
+      const rules = page.getByRole("button", { name: "Règles" });
+      await expect(rules).toBeVisible();
+      expect(await outsideTheWindow(page)).toEqual([]);
+      const { height } = page.viewportSize() ?? { height: 0 };
+      const rulesBox = await rules.boundingBox();
+      expect((rulesBox?.y ?? height) + (rulesBox?.height ?? 0)).toBeLessThanOrEqual(height);
+    });
 });
 
 /** Tabs to the next element whose name starts with `name`, checking the outline of every element focused on the way, then

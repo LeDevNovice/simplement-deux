@@ -194,7 +194,7 @@
           "message": "feat: keep the records and explain the rules",
           "content": "The best fervour per contract, kept by `src/web/records.ts` under one versioned key; what is read back is checked before use. The rulebook (design.md › Rulebook). The terminal's introduction gets the corrected sentences on the tension and the comeback (design.md › Introduction). REQ-46, REQ-49, REQ-74, REQ-75, REQ-76; AC-65, AC-66, AC-67.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with AC-65 across a page load, AC-66 with storage that throws and with « abc », and AC-67; `printf 'q\\n' | pnpm -s play` shows « Le héros qui gagne ajoute ce qu'il en reste. »",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M2.7",

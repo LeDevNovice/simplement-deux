@@ -109,8 +109,8 @@ const introduction = [
   [
     "CE QU'IL FAUT SAVOIR",
     "  SOUFFLE   L'énergie d'un catcheur. À 0, un tombé le bat. Sinon, il se dégage.",
-    "  TENSION   Monte quand le méchant domine. Elle ne rapporte rien toute seule...",
-    "  COMEBACK  ...mais il transforme toute la tension en ferveur, multipliée par 2.",
+    "  TENSION   Monte quand le méchant domine. Le héros qui gagne ajoute ce qu'il en reste.",
+    "  COMEBACK  Il transforme toute la tension en ferveur, multipliée par 2.",
     "  FERVEUR   Monte aussi quand le héros attaque, et aux deux premiers tombés manqués.",
   ],
 ];

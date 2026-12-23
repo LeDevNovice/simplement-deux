@@ -1,4 +1,4 @@
-import { useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 
 import {
   type BoardView,
@@ -11,10 +11,12 @@ import hostArt from "./art/host.svg";
 import { CardFace } from "./card.tsx";
 import { Hand } from "./hand.tsx";
 import { hostText, opponentOf, outcomeText } from "./host.ts";
-import { nextContract, reduceTable, startTable, type TableState } from "./table-state.ts";
+import { keepRecord, readRecords } from "./records.ts";
+import { Rulebook } from "./rulebook.tsx";
+import { judgedRun, nextContract, reduceTable, startTable, type TableState } from "./table-state.ts";
 import { conditionText, contractText, moveText, nameText, wrestlerText } from "./text.ts";
 
-/** The table behind the lid: the contracts, `Annuler` and the goal, the track, the board, the host and the hand (REQ-60). */
+/** The table behind the lid: the contracts and their records, `Annuler`, `Règles` and the goal, the track, the board, the host and the hand (REQ-60). */
 export function Table({ firstContract }: { readonly firstContract: Contract }) {
   const [table, dispatch] = useReducer(reduceTable, firstContract, startTable);
   const { contract } = table.board.draft;
@@ -22,6 +24,12 @@ export function Table({ firstContract }: { readonly firstContract: Contract }) {
   const view = viewBoard(table.board);
   const { fervour, tension } = view.beats.at(-1)?.view ?? { fervour: 0, tension: 0 };
   const next = nextContract(table);
+  const [records, setRecords] = useState(() => readRecords(deviceStorage));
+  const [rulesOpen, setRulesOpen] = useState(false);
+  useEffect(() => {
+    const outcome = judgedRun(table)?.outcome;
+    if (outcome?.tag === "fulfilled") setRecords(keepRecord(deviceStorage, name, outcome.fervour));
+  }, [table, name]);
   return (
     <main className="table">
       <div className="top">
@@ -34,7 +42,11 @@ export function Table({ firstContract }: { readonly firstContract: Contract }) {
               onClick={() => dispatch({ type: "pick", contract: each })}
             >
               {each.name}
-              <small>{contractText[each.name]?.level}</small>
+              {records[each.name] === undefined ? (
+                <small className="level">{contractText[each.name]?.level}</small>
+              ) : (
+                <small>{`Record ${records[each.name]}`}</small>
+              )}
             </button>
           ))}
         </nav>
@@ -46,6 +58,9 @@ export function Table({ firstContract }: { readonly firstContract: Contract }) {
             onClick={() => dispatch({ type: "undo" })}
           >
             Annuler
+          </button>
+          <button type="button" className="tool" onClick={() => setRulesOpen(true)}>
+            Règles
           </button>
         </div>
         <div className="goal">
@@ -75,9 +90,13 @@ export function Table({ firstContract }: { readonly firstContract: Contract }) {
         </div>
       </div>
       <Hand table={table} onTap={(card) => dispatch({ type: "tap", card })} />
+      {rulesOpen && <Rulebook contract={contract} onClose={() => setRulesOpen(false)} />}
     </main>
   );
 }
+
+/** The device's storage; getting it throws where the device refuses it (REQ-75). */
+const deviceStorage = () => window.localStorage;
 
 type BoardPlacesProps = {
   readonly table: TableState;

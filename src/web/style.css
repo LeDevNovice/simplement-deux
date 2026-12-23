@@ -535,13 +535,83 @@ small {
   font-weight: 800;
 }
 
+/* The rulebook: a sheet of card paper over the table, read top to bottom (design.md › Rulebook). */
+.rulebook {
+  width: min(640px, 100% - 20px);
+  max-height: calc(100% - 20px);
+  margin: auto;
+  padding: 16px 20px;
+  border: none;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.rulebook::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+/* Fermer beside the title, where the reading starts and the focus lands. */
+.rulebook header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rulebook h2 {
+  margin: 0;
+  font-family: Chango, sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.rulebook h3 {
+  margin: 12px 0 4px;
+  font-size: 16px;
+}
+
+.rulebook p,
+.rulebook dl {
+  margin: 0 0 6px;
+}
+
+.rulebook dt {
+  display: inline;
+  font-weight: 800;
+}
+
+.rulebook dt::after {
+  content: " ";
+}
+
+.rulebook dd {
+  display: inline;
+  margin: 0;
+}
+
+.rulebook .main {
+  padding: 6px 16px;
+  background: var(--yellow);
+  box-shadow: 0 4px 0 #a9742a;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.rulebook .main:focus-visible {
+  outline-color: var(--ink);
+}
+
 @media (max-width: 700px) {
-  .contracts small {
+  .contracts .level {
     display: none;
   }
 
+  /* Tight enough that a long name in two lines and its record still leave the hand in the window (REQ-74, REQ-78). */
   .contracts button {
+    padding: 3px 6px;
     font-size: 14px;
+    line-height: 1.05;
   }
 
   .table {
