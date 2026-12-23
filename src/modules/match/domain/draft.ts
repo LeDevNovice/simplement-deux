@@ -21,10 +21,18 @@ type WrestlerView = {
   readonly stamina: number;
 };
 
-/** What the player sees while building: the fervour stays hidden (REQ-45). */
+/** What the player sees while building. */
 export type DraftView = Readonly<Record<Wrestler, WrestlerView>> & {
   readonly tension: number;
+  readonly fervour: number;
   readonly hand: Hand;
+};
+
+/** A card the game would accept now, with its copies left before it is placed and the view after. */
+export type PlayableCard = {
+  readonly card: Card;
+  readonly copiesLeft: number;
+  readonly view: DraftView;
 };
 
 /** Why a card is refused; for REQ-05, the condition of the move that does not hold. */
@@ -58,8 +66,25 @@ export function viewDraft(draft: Draft): DraftView {
     hero: { condition: value.hero, stamina: context.stamina.hero },
     villain: { condition: value.villain, stamina: context.stamina.villain },
     tension: context.tension,
+    fervour: context.fervour,
     hand: { hero: copiesLeft(draft, "hero"), villain: copiesLeft(draft, "villain") },
   };
+}
+
+/** The order of the list of playable cards (technical.md §4). */
+const wrestlers: readonly Wrestler[] = ["villain", "hero"];
+const moves: readonly Move[] = ["strike", "slam", "taunt", "finisher", "comeback", "pin"];
+
+/** Every card `placeCard` would accept, and no other. */
+export function listPlayable(draft: Draft): readonly PlayableCard[] {
+  const { hand } = viewDraft(draft);
+  return wrestlers.flatMap((wrestler) =>
+    moves.flatMap((move) => {
+      const placed = placeCard(draft, { wrestler, move });
+      if (placed.tag === "refused") return [];
+      return [{ card: { wrestler, move }, copiesLeft: hand[wrestler][move] ?? 0, view: viewDraft(placed) }];
+    }),
+  );
 }
 
 /** The condition each move needs the opponent in (product.md §2.3), and the reason given otherwise. */

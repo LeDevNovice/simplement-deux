@@ -13,13 +13,14 @@ import {
   type Card,
   type Draft,
   type DraftView,
+  type PlayableCard,
   type Reason,
+  listPlayable,
   placeCard,
   startScript,
   viewDraft,
 } from "../application/draft.ts";
 
-const winnerText: Record<Wrestler, string> = { hero: "le héros gagne", villain: "le méchant gagne" };
 const wrestlerText: Record<Wrestler, string> = { hero: "Le héros", villain: "Le méchant" };
 const nameText: Record<Wrestler, string> = { hero: "Héros", villain: "Méchant" };
 const cardsOfText: Record<Wrestler, string> = { hero: "Cartes du héros", villain: "Cartes du méchant" };
@@ -36,7 +37,13 @@ const conditionText: Record<DraftView[Wrestler]["condition"], string> = {
   standing: "debout",
   dazed: "sonné",
   down: "au sol",
-  defeated: "vaincu",
+  defeated: "battu",
+};
+/** The hint of each contract, by name (design.md › Hints). */
+const hintText: Readonly<Record<string, string>> = {
+  "Premier soir": "Le finisher et le faux tombé font hurler la salle. Garde assez de temps pour finir.",
+  "Le comeback": "Laisse le méchant dominer, puis lâche le comeback au bon moment.",
+  "La loi du plus fort": "Le méchant gagne, mais ce sont les faux espoirs du héros qui font vibrer.",
 };
 /** One sentence per move, in the order of design.md › Moves. */
 const moveSentences: Record<Move, string> = {
@@ -65,9 +72,33 @@ const refusalText: Record<Reason, (card: Card) => string> = {
   tensionBelow3: () => "Impossible : il faut au moins 3 de tension.",
 };
 const commandsText =
-  "Commandes : 1, 2 ou 3, m (méchant) ou h (héros) suivi d'une action comme « m frappe », aide, contrats, quitter.";
+  "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », a (aide), c (contrats), q (quitter).";
+const notUnderstoodText = `Je n'ai pas compris. ${commandsText}`;
+const notListedText = "Tape un numéro de la liste.";
 const afterMoves =
   "La tension monte quand le méchant domine. Un catcheur sonné ne peut que frapper ou faire un comeback.";
+
+/** The role, the goal and the words to know (design.md › Introduction). */
+const introduction = [
+  ["SIMPLEMENT DEUX"],
+  [
+    "TON RÔLE",
+    "  Tu écris un match de catch truqué. Le vainqueur est décidé d'avance.",
+    "  À chaque temps, tu choisis ce qui se passe, pour le héros comme pour le méchant.",
+  ],
+  [
+    "TON BUT",
+    "  1. Finir le match comme le contrat le demande, au dernier temps exactement.",
+    "  2. Rendre le public fou : c'est la FERVEUR, ton score.",
+  ],
+  [
+    "CE QU'IL FAUT SAVOIR",
+    "  SOUFFLE   L'énergie d'un catcheur. À 0, un tombé le bat. Sinon, il se dégage.",
+    "  TENSION   Monte quand le méchant domine. Elle ne rapporte rien toute seule...",
+    "  COMEBACK  ...mais il transforme toute la tension en ferveur, multipliée par 2.",
+    "  FERVEUR   Monte aussi quand le héros attaque, et aux deux premiers tombés manqués.",
+  ],
+];
 
 function opponentMustBe({ wrestler }: Card, condition: string): string {
   const opponent = wrestlerText[wrestler === "hero" ? "villain" : "hero"].toLowerCase();
@@ -76,18 +107,17 @@ function opponentMustBe({ wrestler }: Card, condition: string): string {
 
 function contractListText(): string[] {
   return [
-    "SIMPLEMENT DEUX",
+    "CHOISIS UN MATCH",
     ...listContracts().map(
-      (contract, index) =>
-        `${index + 1}. ${contract.name} — ${winnerText[contract.winner]} — ${contract.beats} temps — objectif ${contract.target}`,
+      ({ name, winner, beats, target }, index) =>
+        `  ${index + 1}. ${name} — ${wrestlerText[winner].toLowerCase()} doit gagner en ${beats} temps — objectif ${target}`,
     ),
-    "Choisis un contrat (1, 2 ou 3).",
   ];
 }
 
 function handText(hand: Hand, wrestler: Wrestler): string {
   const cards = Object.entries(hand[wrestler]).map(([move, copies]) => `${moveText[move as Move]} ${copies}`);
-  return `${cardsOfText[wrestler]} : ${cards.join(", ") || "aucune"}`;
+  return `${cardsOfText[wrestler]} : ${cards.join(", ")}`;
 }
 
 function movesText(contract: Contract): string[] {
@@ -98,38 +128,84 @@ function movesText(contract: Contract): string[] {
   ];
 }
 
-function contractBlocks(contract: Contract): string[][] {
+function contractText(contract: Contract): string[] {
   return [
-    [
-      contract.name.toUpperCase(),
-      `${wrestlerText[contract.winner]} doit gagner ${finishText[contract.finish]}, exactement au temps ${contract.beats}. Objectif : ${contract.target} de ferveur.`,
-    ],
-    [handText(contract.hand, "hero"), handText(contract.hand, "villain")],
-    movesText(contract),
+    contract.name.toUpperCase(),
+    `${wrestlerText[contract.winner]} doit gagner ${finishText[contract.finish]}, exactement au temps ${contract.beats}. Objectif : ${contract.target} de ferveur.`,
+    handText(contract.hand, "hero"),
+    handText(contract.hand, "villain"),
+    `Conseil : ${hintText[contract.name]}`,
   ];
 }
 
-/** The script so far, without the fervour (REQ-45). */
-function draftText(draft: Draft): string[] {
+/** The ring, then the choices unless the match is over or every beat is filled (design.md › Screens). */
+function draftBlocks(draft: Draft): string[][] {
   const view = viewDraft(draft);
-  const { beats } = draft.contract;
-  const lastCard = draft.script.at(-1);
+  const { beats, target } = draft.contract;
+  const beat = draft.script.length + 1;
   const matchOver = view.hero.condition === "defeated" || view.villain.condition === "defeated";
-  const wrestlerState = (wrestler: Wrestler) =>
-    `${nameText[wrestler]} ${conditionText[view[wrestler].condition]} (souffle ${view[wrestler].stamina})`;
-  return [
-    lastCard === undefined
-      ? `Script vide — ${beats} temps à remplir`
-      : `Temps ${draft.script.length} sur ${beats} — ${nameText[lastCard.wrestler]} : ${moveText[lastCard.move]}`,
-    `${wrestlerState("hero")} | ${wrestlerState("villain")} | Tension ${view.tension}`,
-    ...(matchOver ? ["Le match est fini. Tape « lancer » pour le voir."] : []),
-    handText(view.hand, "hero"),
-    handText(view.hand, "villain"),
+  const wrestlerLine = (wrestler: Wrestler) => {
+    const { condition, stamina } = view[wrestler];
+    return `  ${nameText[wrestler].padEnd(7)}  ${gauge(stamina)}  souffle ${stamina}  ${conditionText[condition]}`;
+  };
+  const ring = [
+    wrestlerLine("hero"),
+    wrestlerLine("villain"),
+    `  Tension  ${gauge(view.tension)}  ${view.tension}`,
+    `  FERVEUR  ${view.fervour}  (objectif ${target})`,
   ];
+  if (matchOver || beat > beats) return [ring];
+  const choices = listPlayable(draft).map((playable, index) => choiceText(index + 1, playable, view));
+  return [
+    ring,
+    [
+      `TEMPS ${beat} SUR ${beats} — que se passe-t-il ?`,
+      ...(beat === beats ? ["Dernier temps : le match doit finir maintenant !"] : []),
+      ...(choices.length > 0 ? choices : ["Aucune action possible. Retire des cartes."]),
+    ],
+  ];
+}
+
+/** Stamina and tension go from 0 to 6. */
+const gauge = (value: number) => "█".repeat(value) + "░".repeat(6 - value);
+
+function choiceText(number: number, { card, copiesLeft, view }: PlayableCard, before: DraftView): string {
+  const { wrestler, move } = card;
+  const effects = effectsOf(card, before, view).join(", ");
+  return `   ${number}. ${nameText[wrestler].toLowerCase()} : ${moveText[move]} → ${effects} [reste ${copiesLeft}]`;
+}
+
+/** What a card changes, worded by comparing the view before and after it (technical.md §4). */
+function effectsOf({ wrestler, move }: Card, before: DraftView, after: DraftView): string[] {
+  const opponent = wrestler === "hero" ? "villain" : "hero";
+  const { condition, stamina } = after[opponent];
+  const opponentText = wrestlerText[opponent].toLowerCase();
+  return [
+    condition === "defeated"
+      ? "compte de trois, FIN DU MATCH"
+      : move === "pin"
+        ? `${opponentText} se dégage à deux`
+        : condition === "standing"
+          ? `${opponentText} se relève`
+          : `${opponentText} ${conditionText[condition]}`,
+    ...changeText("souffle", stamina - before[opponent].stamina),
+    ...(move === "comeback"
+      ? ["toute la tension explose"]
+      : changeText("tension", after.tension - before.tension)),
+    ...changeText("ferveur", after.fervour - before.fervour),
+  ];
+}
+
+/** « tension +2 » or « souffle −1 »; nothing when nothing changes. */
+function changeText(name: string, change: number): string[] {
+  if (change === 0) return [];
+  return [`${name} ${change > 0 ? "+" : "−"}${Math.abs(change)}`];
 }
 
 /** What was typed, without capitals, accents or spaces around. */
 const plain = (typed: string) => typed.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+
+const isNumber = (command: string) => /^\d+$/.test(command);
 
 /** The card typed as `m frappe` or `h tombe`, in the form given by `plain`. */
 function readCard(command: string): Card | undefined {
@@ -145,41 +221,51 @@ export async function playInTerminal(
   input: NodeJS.ReadableStream,
   print: (line: string) => void,
 ): Promise<void> {
-  /** Prints each block after a blank line. */
-  const answer = (...blocks: string[][]) =>
-    blocks.forEach((block) => ["", ...block].forEach((text) => print(text)));
+  /** Prints each block after a blank line, except at the very top. */
+  let top = true;
+  const answer = (...blocks: string[][]) => {
+    for (const block of blocks) {
+      if (!top) print("");
+      top = false;
+      block.forEach((text) => print(text));
+    }
+  };
   const lines = createInterface({ input, crlfDelay: Infinity });
-  contractListText().forEach((text) => print(text));
+  answer(...introduction, contractListText());
   let draft: Draft | undefined;
   // Lines are read with `for await`: consecutive `question` calls lose piped lines (ADR-0004).
   for await (const line of lines) {
     const command = plain(line);
     if (command === "") continue;
-    if (command === "quitter") break;
-    const picked = /^\d+$/.test(command) ? pickContract(Number(command)) : undefined;
-    const card = readCard(command);
-    if (picked !== undefined && !("tag" in picked)) {
-      if (draft === undefined) {
-        draft = startScript(picked);
-        answer(...contractBlocks(picked), draftText(draft));
-      } else {
-        answer(["Tu as déjà un contrat en cours. Tape « contrats » pour en changer."]);
-      }
-    } else if (command === "contrats") {
+    if (command === "q" || command === "quitter") break;
+    if (command === "c" || command === "contrats") {
       draft = undefined;
       answer(contractListText());
-    } else if (command === "aide") {
-      answer(...(draft === undefined ? [] : [movesText(draft.contract)]), [commandsText]);
-    } else if (draft !== undefined && card !== undefined) {
+    } else if (command === "a" || command === "aide") {
+      answer(...introduction, ...(draft === undefined ? [] : [movesText(draft.contract)]), [commandsText]);
+    } else if (draft === undefined) {
+      const picked = isNumber(command) ? pickContract(Number(command)) : undefined;
+      if (picked === undefined) {
+        answer([notUnderstoodText]);
+      } else if ("tag" in picked) {
+        answer([notListedText]);
+      } else {
+        draft = startScript(picked);
+        answer(contractText(picked), ...draftBlocks(draft));
+      }
+    } else {
+      const card = isNumber(command) ? listPlayable(draft)[Number(command) - 1]?.card : readCard(command);
+      if (card === undefined) {
+        answer([isNumber(command) ? notListedText : notUnderstoodText]);
+        continue;
+      }
       const placed = placeCard(draft, card);
       if (placed.tag === "draft") {
         draft = placed;
-        answer(draftText(draft));
+        answer(...draftBlocks(draft));
       } else {
         answer([refusalText[placed.reason](card)]);
       }
-    } else {
-      answer([`Je n'ai pas compris. ${commandsText}`]);
     }
   }
 }

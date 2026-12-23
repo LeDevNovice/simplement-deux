@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { type Card, type Draft, listContracts, placeCard, startScript, viewDraft } from "./index.ts";
+import {
+  type Card,
+  type Draft,
+  listContracts,
+  listPlayable,
+  placeCard,
+  startScript,
+  viewDraft,
+} from "./index.ts";
 
 const hero = (move: Card["move"]): Card => ({ wrestler: "hero", move });
 const villain = (move: Card["move"]): Card => ({ wrestler: "villain", move });
@@ -23,11 +31,12 @@ function aDraft(name: string, ...cards: Card[]): Draft {
 }
 
 describe("build a script", () => {
-  it("REQ-44 REQ-45 AC-36 shows conditions, staminas, tension and the hand left, and no fervour", () => {
+  it("REQ-44 REQ-45 AC-36 shows conditions, staminas, tension, the hand left and the fervour", () => {
     expect(viewDraft(aDraft("Le comeback", villain("strike"), villain("slam")))).toEqual({
       hero: { condition: "down", stamina: 3 },
       villain: { condition: "standing", stamina: 6 },
       tension: 2,
+      fervour: 0,
       hand: {
         hero: { strike: 2, slam: 2, comeback: 2, finisher: 2, pin: 3 },
         villain: { strike: 2, slam: 1, taunt: 2, pin: 2 },
@@ -40,6 +49,54 @@ describe("build a script", () => {
       hero: { strike: 2, slam: 3, taunt: 2, pin: 3 },
       villain: { strike: 2, taunt: 1 },
     });
+  });
+
+  it("REQ-45 shows the fervour reached by the cards placed", () => {
+    expect(viewDraft(aDraft("Premier soir", hero("strike"), hero("slam"))).fervour).toBe(3);
+  });
+
+  it("REQ-51 AC-44 lists every card that can be placed, with its copies left and the view once placed", () => {
+    const draft = aDraft("Le comeback", villain("strike"), villain("slam"), villain("taunt"));
+    const standing = { condition: "standing", stamina: 3 };
+    expect(listPlayable(draft)).toMatchObject([
+      {
+        card: villain("strike"),
+        copiesLeft: 2,
+        view: { hero: { condition: "dazed", stamina: 2 }, tension: 5, fervour: 0 },
+      },
+      {
+        card: hero("strike"),
+        copiesLeft: 2,
+        view: { hero: standing, villain: { condition: "dazed", stamina: 5 }, tension: 4, fervour: 1 },
+      },
+      {
+        card: hero("comeback"),
+        copiesLeft: 2,
+        view: { hero: standing, villain: { condition: "dazed", stamina: 4 }, tension: 0, fervour: 8 },
+      },
+    ]);
+  });
+
+  it.each([
+    { name: "Premier soir", cards: [villain("strike")], listed: [villain("taunt"), hero("strike")] },
+    {
+      name: "La loi du plus fort",
+      cards: [villain("strike")],
+      listed: [villain("slam"), villain("taunt"), villain("finisher"), hero("strike")],
+    },
+    {
+      name: "La loi du plus fort",
+      cards: [villain("strike"), villain("slam")],
+      listed: [villain("taunt"), villain("pin")],
+    },
+  ])("REQ-51 AC-46 lists the villain's cards first, then the hero's: $name, $cards.length", (example) => {
+    const playable = listPlayable(aDraft(example.name, ...example.cards));
+    expect(playable.map(({ card }) => card)).toEqual(example.listed);
+  });
+
+  it("REQ-55 AC-47 lists no card when none can be placed before the last beat", () => {
+    const strikes = [hero("strike"), villain("strike"), hero("strike"), villain("strike"), hero("strike")];
+    expect(listPlayable(aDraft("Premier soir", ...strikes, hero("taunt")))).toEqual([]);
   });
 
   it("REQ-05 AC-05 refuses a pin while the opponent is not down", () => {
@@ -137,7 +194,7 @@ describe("build a script", () => {
 
   it.each(anyCard)("REQ-09 REQ-42 refuses $wrestler $move once the villain has won", (card) => {
     const cards = (["strike", "finisher", "taunt", "strike", "slam", "pin"] as const).map(villain);
-    expect(placeCard(aDraft("Le méchant gagne", ...cards), card)).toEqual({
+    expect(placeCard(aDraft("La loi du plus fort", ...cards), card)).toEqual({
       tag: "refused",
       reason: "matchOver",
     });

@@ -82,7 +82,7 @@
           "message": "feat: explain the goal and the effect of each card",
           "content": "The terminal becomes understandable without help (trial of 2026-12-23). `listPlayable` and the fervour in `DraftView`, in the public interface (technical.md §4); contract 3 renamed « La loi du plus fort ». Terminal: the introduction, the list, the hints, the ring and the numbered choices with their effects (design.md › Introduction, Screens, Hints), a card placed by its number, short commands `a`, `c`, `q`; `0` comes with M1.12, so the list does not offer it yet. These replace the hidden fervour, the hands shown after each card and the sentences shown when a contract is picked: REQ-44, REQ-45 and REQ-46 changed, so their existing tests are rewritten to the new rule, keeping their ids, never deleted. REQ-01 (name), REQ-44, REQ-45, REQ-46, REQ-47, REQ-49, REQ-50, REQ-51, REQ-52, REQ-55; AC-01, AC-36, AC-37, AC-42 to AC-47.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '1\\n1\\n9\\nquitter\\n' | pnpm -s play` prints « TON BUT », « Conseil : Le finisher et le faux tombé font hurler la salle. », « TEMPS 1 SUR 7 », then « FERVEUR  0  (objectif 13) », « TEMPS 2 SUR 7 », « 1. méchant : provocation → le héros se relève, tension +2 [reste 1] », « 2. héros : frappe → le méchant sonné, souffle −1, ferveur +1 [reste 3] » and « Tape un numéro de la liste. »",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M1.12",
