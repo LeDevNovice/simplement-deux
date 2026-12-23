@@ -359,8 +359,8 @@ Values computed with the rules of §2 and checked against the cadrage's figures 
   V: strike show ×2, and V: slam shows no number.
 - **AC-75** (REQ-64) On the board of AC-55, beat 4 is blocked, beats 5 to 7 wait, and the host ends with « Mais au temps 4, le tombé
   ne passe plus : le méchant n'est pas au sol. ». On the board of AC-57, he ends with « Mais au temps 6, le finisher ne passe plus : il
-  n'en reste plus en main. ». On the board of AC-58, beat 7 is left over, and he ends with « Mais le match finit au temps 6 : la suite
-  est en trop. ».
+  n'en reste plus en main. ». On the board of AC-58, beat 7 is left over, and he ends with the outcome: « Trop tôt : il fallait finir au
+  temps 7, pas au temps 6. », then the strongest moment.
 
 ## 5. Out of scope
 

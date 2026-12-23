@@ -178,14 +178,14 @@
         {
           "id": "M2.10",
           "message": "feat: judge the match on the page",
-          "content": "The outcome by itself in the host's bubble, with every missing part and the strongest moment; the buttons `Défi suivant` and `Ranger les cartes` in the bubble. `Revoir le match` comes with M2.7. REQ-34, REQ-35, REQ-36, REQ-37, REQ-56, REQ-57, REQ-72; the outcomes of AC-54, AC-56 and AC-58 on the page. design.md › Web page › What the host says, Outcome.",
+          "content": "The outcome by itself in the host's bubble, with every missing part and the strongest moment; the buttons `Défi suivant` and `Ranger les cartes` in the bubble. `Revoir le match` comes with M2.7. REQ-34, REQ-35, REQ-36, REQ-37, REQ-56, REQ-57, REQ-72; the outcomes of AC-54, AC-56 and AC-58 on the page. design.md › Web page › What the host says, Outcome. Cards left over always mean that the match ended early, so « Mais le match finit au temps n : la suite est en trop. » (M2.11) gives way to « Trop tôt… », never both: the test of AC-75 on the board of AC-58 changes with it.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with one test that builds the AC-20 script, lays H: comeback on beat 4 and reads « Match parfait, on ne fera jamais mieux ! » and « temps 4, comeback du héros, +8 »; and one that follows AC-58 and reads « Trop tôt : il fallait finir au temps 7, pas au temps 6. »",
           "status": "todo"
         },
         {
           "id": "M2.9",
           "message": "feat: fit every screen and play with the keyboard",
-          "content": "The layout: everything in the window on 1280 × 800 and 390 × 740, nothing sideways at 360; larger cards in the hand on a computer; the host in 14 px on a phone. Then the whole game with the keyboard alone, the focus always visible. REQ-78, REQ-79; AC-69, AC-70. design.md › Web page › Screens (Phone, Computer). Reference: maquette-4-telephone.png. The accessible name of each card of the match also says the condition of both wrestlers after it, in the words of the terminal (REQ-44).",
+          "content": "The layout: everything in the window on 1280 × 800 and 390 × 740, nothing sideways at 360; larger cards in the hand on a computer; the host in 14 px on a phone. Then the whole game with the keyboard alone, the focus always visible. REQ-78, REQ-79; AC-69, AC-70. design.md › Web page › Screens (Phone, Computer). Reference: maquette-4-telephone.png. The accessible name of each card of the match also says the condition of both wrestlers after it, in the words of the terminal (REQ-44). On a phone, `Annuler` and `Ranger les cartes` take no more room than their text needs, 44 px high.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with AC-69 measured at every beat of a full match of each contract, on both sizes, and AC-70 played with the keyboard alone",
           "status": "todo"
         },

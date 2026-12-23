@@ -229,7 +229,8 @@ of options (source: 06-jeu-en-boite.md). Reference images: `docs/cadrage/maquett
 - **Hand**: a pile per card, thicker with more copies, with their number in a corner (`×3`) from two copies up; an empty place once none is left. Raised if playable at the chosen beat, dimmed
   otherwise; a dimmed card can still be tapped, to learn why.
 - **Phone**: levels are hidden under the contract names, and the host's sentences hold in two lines, three at most for a hint or a blocked card, four for
-  the welcome with its hint. The host speaks in 14 px at least.
+  the welcome with its hint. The host speaks in 14 px at least. An outcome takes the lines it needs, and may push the
+  hand below the window: the match is written.
 - **Computer**: the cards of the hand are as large as the window allows once everything else is shown: about 130 px wide on 1280 × 800.
 
 ## Motion and sound
@@ -256,7 +257,7 @@ One or two short sentences. {W} is the wrestler who acts, {O} the opponent.
 | Pin, three count | Un… deux… trois ! C'est fini, {W} gagne ! |
 | The tension rose | adds: Ça gronde : tension {t} ! |
 | Cards to mend | adds: Mais au temps {n}, {card} ne passe plus : {why}. |
-| Cards to mend, match already over | adds: Mais le match finit au temps {n} : la suite est en trop. |
+| Cards to mend, match already over | adds nothing: the tag `En trop` and the outcome say it |
 | A beat with a card is chosen | Temps {n} : quelle carte à la place de « {card} » ? La suite reste sur le plateau. |
 | Nothing can be played here (REQ-55) | Aucune carte ne passe ici. Change un temps plus tôt. |
 | A card on a later beat (REQ-63) | Le temps {n} vient d'abord. |
