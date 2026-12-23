@@ -1,8 +1,8 @@
 import { useReducer } from "react";
 
 import {
-  type Board,
   type BoardView,
+  type Card,
   type Contract,
   listContracts,
   viewBoard,
@@ -11,10 +11,10 @@ import hostArt from "./art/host.svg";
 import { CardFace } from "./card.tsx";
 import { Hand } from "./hand.tsx";
 import { hostText, opponentOf } from "./host.ts";
-import { reduceTable, startTable } from "./table-state.ts";
+import { reduceTable, startTable, type TableState } from "./table-state.ts";
 import { contractText, moveText, nameText, wrestlerText } from "./text.ts";
 
-/** The table behind the lid: the contracts, the goal, the track, the board, the host and the hand (REQ-60). */
+/** The table behind the lid: the contracts and `Annuler`, the goal, the track, the board, the host and the hand (REQ-60). */
 export function Table({ firstContract }: { readonly firstContract: Contract }) {
   const [table, dispatch] = useReducer(reduceTable, firstContract, startTable);
   const { contract } = table.board.draft;
@@ -23,67 +23,107 @@ export function Table({ firstContract }: { readonly firstContract: Contract }) {
   const { fervour, tension } = view.beats.at(-1)?.view ?? { fervour: 0, tension: 0 };
   return (
     <main className="table">
-      <nav className="contracts" aria-label="Contrats">
-        {listContracts().map((each) => (
-          <button
-            key={each.name}
-            type="button"
-            aria-pressed={each.name === name}
-            onClick={() => dispatch({ type: "pick", contract: each })}
-          >
-            {each.name}
-            <small>{contractText[each.name]?.level}</small>
-          </button>
-        ))}
-      </nav>
+      <div className="top">
+        <nav className="contracts" aria-label="Contrats">
+          {listContracts().map((each) => (
+            <button
+              key={each.name}
+              type="button"
+              aria-pressed={each.name === name}
+              onClick={() => dispatch({ type: "pick", contract: each })}
+            >
+              {each.name}
+              <small>{contractText[each.name]?.level}</small>
+            </button>
+          ))}
+        </nav>
+        <button
+          type="button"
+          className="tool"
+          disabled={table.previous === undefined}
+          onClick={() => dispatch({ type: "undo" })}
+        >
+          Annuler
+        </button>
+      </div>
       <div className="goal">
         <h1>{`${wrestlerText[winner]} doit gagner au temps ${beats}. Amène le pion jusqu'à ${target} !`}</h1>
         <Flames tension={tension} />
       </div>
       <Track contract={contract} fervour={fervour} />
-      <BoardPlaces board={table.board} view={view} />
+      <BoardPlaces table={table} view={view} onChoose={(beat) => dispatch({ type: "choose", beat })} />
       <div className="host">
         <img src={hostArt} alt="Le présentateur" />
-        <p role="status">{hostText(table)}</p>
+        <div className="bubble">
+          <p role="status">{hostText(table)}</p>
+          <button type="button" className="tool" onClick={() => dispatch({ type: "clear" })}>
+            Ranger les cartes
+          </button>
+        </div>
       </div>
       <Hand table={table} onTap={(card) => dispatch({ type: "tap", card })} />
     </main>
   );
 }
 
-/** One place per beat, with its card or its number; the chosen beat has the white frame (REQ-67). */
-function BoardPlaces({ board, view }: { readonly board: Board; readonly view: BoardView }) {
-  const { beats, nextBeat: chosenBeat } = view;
+type BoardPlacesProps = {
+  readonly table: TableState;
+  readonly view: BoardView;
+  readonly onChoose: (beat: number) => void;
+};
+
+/** One place per beat, with its card or its number, that a tap chooses; the chosen beat has the white frame (REQ-67). */
+function BoardPlaces({ table: { board, chosenBeat }, view, onChoose }: BoardPlacesProps) {
   const lastBeat = board.draft.contract.beats;
   return (
     <ol className="board" aria-label="Plateau">
-      {countFrom(1, lastBeat).map((beat) => {
-        const laid = beats[beat - 1];
-        if (laid === undefined)
-          return (
-            <li key={beat} aria-current={beat === chosenBeat ? "step" : undefined}>
-              {beat}
-              {beat === lastBeat && <small>Fin</small>}
-            </li>
-          );
-        const { card, view: after, gain } = laid;
-        const name = [
-          `Temps ${beat} : ${nameText[card.wrestler].toLowerCase()}, ${moveText[card.move]}`,
-          `souffle héros ${after.hero.stamina}, méchant ${after.villain.stamina}`,
-          ...(gain === 0 ? [] : [`ferveur ${gainText(gain)}`]),
-        ].join(" ; ");
-        return (
-          <li key={beat}>
-            <span role="img" aria-label={name}>
-              <CardFace card={card} nearFall={after[opponentOf(card.wrestler)].condition !== "defeated"} />
-              <span className="token hero">{after.hero.stamina}</span>
-              <span className="token villain">{after.villain.stamina}</span>
-              {gain !== 0 && <span className="gain">{gainText(gain)}</span>}
-            </span>
-          </li>
-        );
-      })}
+      {countFrom(1, lastBeat).map((beat) => (
+        <li key={beat} aria-current={beat === chosenBeat ? "step" : undefined}>
+          <button type="button" onClick={() => onChoose(beat)}>
+            <Place beat={beat} lastBeat={lastBeat} view={view} />
+          </button>
+        </li>
+      ))}
     </ol>
+  );
+}
+
+type PlaceProps = { readonly beat: number; readonly lastBeat: number; readonly view: BoardView };
+
+/** A card of the match, a card to mend, askew (REQ-64), or the number of an empty beat. */
+function Place({ beat, lastBeat, view: { beats, toMend } }: PlaceProps) {
+  const laid = beats[beat - 1];
+  const cardName = (card: Card) =>
+    `Temps ${beat} : ${nameText[card.wrestler].toLowerCase()}, ${moveText[card.move]}`;
+  if (laid === undefined) {
+    const mended = toMend[beat - 1 - beats.length];
+    if (mended === undefined)
+      return (
+        <>
+          {beat}
+          {beat === lastBeat && <small>Fin</small>}
+        </>
+      );
+    return (
+      <span role="img" className="to-mend" aria-label={`${cardName(mended)} ; à revoir`}>
+        <CardFace card={mended} />
+        <span className="mend">?</span>
+      </span>
+    );
+  }
+  const { card, view: after, gain } = laid;
+  const name = [
+    cardName(card),
+    `souffle héros ${after.hero.stamina}, méchant ${after.villain.stamina}`,
+    ...(gain === 0 ? [] : [`ferveur ${gainText(gain)}`]),
+  ].join(" ; ");
+  return (
+    <span role="img" aria-label={name}>
+      <CardFace card={card} nearFall={after[opponentOf(card.wrestler)].condition !== "defeated"} />
+      <span className="token hero">{after.hero.stamina}</span>
+      <span className="token villain">{after.villain.stamina}</span>
+      {gain !== 0 && <span className="gain">{gainText(gain)}</span>}
+    </span>
   );
 }
 

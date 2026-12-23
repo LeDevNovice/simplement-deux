@@ -97,6 +97,26 @@ small {
   margin: 10px auto;
 }
 
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+/* Annuler and Ranger les cartes: paper buttons (maquette-3-a-revoir.png). */
+.tool {
+  padding: 6px 16px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 #c9b998;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.tool:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .contracts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -234,7 +254,6 @@ small {
 
 .board li {
   display: grid;
-  place-content: center;
   height: 216px;
   border-radius: 12px;
   background: var(--wood-place);
@@ -253,12 +272,26 @@ small {
     sans-serif;
 }
 
+.board li > button {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-content: center;
+  min-height: 0;
+  padding: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+}
+
 .board li[aria-current] {
   outline: 4px solid #fff;
 }
 
-.board li:has(.card) {
+.board li:has(.card) > button {
   place-content: stretch;
+}
+
+.board li:has(.card) {
   background: none;
   box-shadow: none;
 }
@@ -297,6 +330,31 @@ small {
 
 .board li:nth-child(even) [role="img"] {
   rotate: 1deg;
+}
+
+/* A card to mend: askew, faded, with a question mark (design.md › Card on the board). */
+.board .to-mend {
+  rotate: 5deg;
+  opacity: 0.7;
+  filter: grayscale(0.8);
+}
+
+.board li:nth-child(even) .to-mend {
+  rotate: -4deg;
+}
+
+.mend {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--ink);
+  font:
+    400 44px/1 Chango,
+    sans-serif;
+  text-shadow:
+    0 0 6px #fff,
+    0 0 2px #fff;
 }
 
 /* Stamina: hero round token top left, villain square token top right (design.md › Look). */
@@ -407,11 +465,20 @@ small {
   align-items: center;
 }
 
-.host p {
+.bubble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
   padding: 10px 16px;
   border-radius: 18px;
   background: var(--paper);
   color: var(--ink);
+}
+
+.bubble p {
+  flex: 1 1 320px;
 }
 
 @media (max-width: 700px) {
@@ -448,8 +515,12 @@ small {
     gap: 6px;
   }
 
-  .host p {
+  .bubble {
     padding: 8px;
+  }
+
+  .host p {
+    flex-basis: 220px;
     font-size: 13px;
   }
 

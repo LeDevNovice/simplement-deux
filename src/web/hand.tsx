@@ -1,18 +1,19 @@
 import type { CSSProperties } from "react";
 
-import { type Card, type Move, type Wrestler, viewDraft } from "../modules/match/index.ts";
+import type { Card, Move, Wrestler } from "../modules/match/index.ts";
 import { CardFace } from "./card.tsx";
-import { isRaised, type TableState } from "./table-state.ts";
+import { copiesLeft, isRaised, type TableState } from "./table-state.ts";
 import { moveText, nameText } from "./text.ts";
 
 type HandProps = { readonly table: TableState; readonly onTap: (card: Card) => void };
 
 const wrestlers: readonly Wrestler[] = ["hero", "villain"];
 
-/** A pile per card of the contract, hero then villain; its place stays once none is left (REQ-65, REQ-66). */
+/** A pile per card of the contract, hero then villain, counted before the chosen beat; its place stays once none is left
+ * (REQ-65, REQ-66, REQ-82). */
 export function Hand({ table, onTap }: HandProps) {
   const { draft } = table.board;
-  const left = viewDraft(draft).hand;
+  const left = copiesLeft(table);
   return (
     <section className="hand" aria-label="Cartes en main">
       {wrestlers.map((wrestler) => (

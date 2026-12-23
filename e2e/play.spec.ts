@@ -185,3 +185,134 @@ test("REQ-82 AC-73 each pile tells its copies from two up, before the chosen bea
   await expect(pile("Héros, finisher")).toHaveAccessibleName("Héros, finisher : aucune carte");
   await expect(pile("Héros, finisher").locator("img")).toHaveCount(0);
 });
+
+/** Taps the place of a beat on the board, counting from 1. */
+const tapBeat = (page: Page, beat: number) =>
+  board(page)
+    .getByRole("listitem")
+    .nth(beat - 1)
+    .getByRole("button")
+    .click();
+const placeNames = (page: Page) =>
+  board(page)
+    .getByRole("listitem")
+    .getByRole("img")
+    .evaluateAll((cards) => cards.map((card) => card.getAttribute("aria-label")?.split(" ; ")[0]));
+
+const ac20 = [
+  "Méchant, frappe",
+  "Méchant, projection",
+  "Méchant, provocation",
+  "Héros, frappe",
+  "Héros, finisher",
+  "Héros, tombé",
+  "Héros, frappe",
+  "Héros, projection",
+  "Héros, tombé",
+];
+
+test("REQ-61 REQ-70 AC-54 AC-63 H: comeback on beat 4 keeps the 8 other cards; undoing brings back 18", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Le comeback" }).click();
+  await tap(page, ...ac20);
+  await expect(track(page)).toHaveAccessibleName("Ferveur 18 : objectif 20, maximum 22");
+  const before = await placeNames(page);
+
+  await tapBeat(page, 4);
+  await expect(chosenBeat(page)).toHaveCount(1);
+  await expect(page.getByRole("status")).toHaveText(
+    "Temps 4 : quelle carte à la place de « Frappe » ? La suite reste sur le plateau.",
+  );
+  await tap(page, "Héros, comeback");
+  expect(await placeNames(page)).toEqual(before.with(3, "Temps 4 : héros, comeback"));
+  await expect(track(page)).toHaveAccessibleName("Ferveur 22 : objectif 20, maximum 22");
+  expect(await pawnPlace(page)).toBe(22);
+
+  await page.getByRole("button", { name: "Annuler" }).click();
+  expect(await placeNames(page)).toEqual(before);
+  await expect(track(page)).toHaveAccessibleName("Ferveur 18 : objectif 20, maximum 22");
+  expect(await pawnPlace(page)).toBe(18);
+});
+
+const ac27 = [
+  "Méchant, frappe",
+  "Héros, frappe",
+  "Héros, finisher",
+  "Héros, tombé",
+  "Héros, frappe",
+  "Héros, projection",
+  "Héros, tombé",
+];
+
+test("REQ-62 REQ-64 AC-55 AC-56 the cards that no longer follow go askew, until V: strike mends them", async ({
+  page,
+}, testInfo) => {
+  await tap(page, ...ac27);
+  await tapBeat(page, 3);
+  await expect(chosenBeat(page)).toContainText("Finisher");
+  await tap(page, "Héros, provocation");
+
+  await expect(page.getByRole("status")).toHaveText(
+    "Le héros nargue la salle… et le méchant se relève ! Mais la suite coince au temps 4.",
+  );
+  expect(await placeNames(page)).toEqual([
+    "Temps 1 : méchant, frappe",
+    "Temps 2 : héros, frappe",
+    "Temps 3 : héros, provocation",
+    "Temps 4 : héros, tombé",
+    "Temps 5 : héros, frappe",
+    "Temps 6 : héros, projection",
+    "Temps 7 : héros, tombé",
+  ]);
+  const toMend = board(page).getByRole("img", { name: /à revoir$/ });
+  await expect(toMend).toHaveCount(4);
+  await expect(board(page).locator(".to-mend")).toHaveCount(4);
+  await expect(chosenBeat(page)).toContainText("Tombé");
+  await expect(track(page)).toHaveAccessibleName("Ferveur 2 : objectif 13, maximum 15");
+  await page.screenshot({ path: testInfo.outputPath("ac-55.png") });
+
+  await tap(page, "Méchant, frappe");
+  await expect(toMend).toHaveCount(0);
+  expect((await placeNames(page)).slice(-3)).toEqual([
+    "Temps 5 : héros, frappe",
+    "Temps 6 : héros, projection",
+    "Temps 7 : héros, tombé",
+  ]);
+  await expect(track(page)).toHaveAccessibleName("Ferveur 8 : objectif 13, maximum 15");
+});
+
+test("REQ-71 REQ-70 Ranger les cartes empties the board, and Annuler brings it back", async ({ page }) => {
+  await tap(page, "Méchant, frappe", "Héros, frappe");
+  await page.getByRole("button", { name: "Ranger les cartes" }).click();
+  await expect(board(page).getByRole("img")).toHaveCount(0);
+  await expect(chosenBeat(page)).toHaveText("1");
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await expect(board(page).getByRole("img")).toHaveCount(2);
+});
+
+test("REQ-63 REQ-09 a later beat waits for the earlier one; a written match says how to change it", async ({
+  page,
+}) => {
+  await tap(page, "Méchant, frappe");
+  await tapBeat(page, 3);
+  await expect(page.getByRole("status")).toHaveText("Le temps 2 vient d'abord.");
+  await expect(chosenBeat(page)).toHaveText("2");
+  await tap(page, ...ac27.slice(1), "Héros, frappe");
+  await expect(page.getByRole("status")).toHaveText(
+    "Le match est écrit. Touche une carte du plateau pour la changer.",
+  );
+});
+
+test("REQ-82 AC-74 the piles count the cards before the chosen beat", async ({ page }) => {
+  await page.getByRole("button", { name: "Le comeback" }).click();
+  await tap(page, ...ac20);
+  await tapBeat(page, 4);
+  const pile = (name: string) => hand(page).and(page.getByRole("button", { name }));
+  await Promise.all(
+    ["Héros, frappe", "Héros, comeback", "Héros, finisher", "Méchant, frappe"].map((name) =>
+      expect(pile(name)).toContainText("×2"),
+    ),
+  );
+  await expect(pile("Méchant, projection")).not.toContainText("×");
+});
