@@ -56,9 +56,20 @@ const firstNightMoves = [
 ];
 
 const commands =
-  "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », r (retirer la dernière carte) ou « r 4 » (retirer tout depuis le temps 4), a (aide), c (contrats), q (quitter).";
+  "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », r (retirer la dernière carte) ou « r 4 » (retirer tout depuis le temps 4), lancer (revoir le match), a (aide), c (contrats), q (quitter).";
 const notListed = "Tape un numéro de la liste.";
 const notUnderstood = `Je n'ai pas compris. ${commands}`;
+
+const invitation =
+  "Tape « r 4 » pour changer la suite, « lancer » pour revoir le match, « c » pour un autre contrat.";
+
+/** The script of AC-27: the perfect match of « Premier soir ». */
+const perfectMatch = ["m frappe", "h frappe", "h finisher", "h tombé", "h frappe", "h projection", "h tombé"];
+const perfectOutcome = [
+  "Match parfait ! Ferveur 15, objectif 13, maximum 15.",
+  "Moment le plus fort : temps 7, tombé du héros (ferveur +5).",
+  invitation,
+];
 
 describe("terminal", () => {
   it("REQ-01 REQ-49 AC-01 AC-42 explains the role, the goal and the words to know, then lists the contracts", async () => {
@@ -277,7 +288,7 @@ describe("terminal", () => {
     const nearFall = ["m frappe", "m projection", "m tombé"];
     const cards = [...nearFall, ...nearFall, "h frappe", "h projection", "h tombé"];
 
-    expect((await play("3", ...cards)).at(-2)).toEqual([
+    expect((await play("3", ...cards)).at(-3)).toEqual([
       "Le héros tente le tombé. Un… deux… SIMPLEMENT DEUX ! Le méchant se dégage. Le public n'y croit plus : ferveur −3.",
     ]);
   });
@@ -285,8 +296,16 @@ describe("terminal", () => {
   it("REQ-53 announces the winner at a three count", async () => {
     const cards = ["h frappe", "h projection", "h tombé", "h frappe", "h finisher", "h tombé"];
 
-    expect((await play("1", ...cards)).at(-2)).toEqual([
+    expect((await play("1", ...cards)).at(-3)).toEqual([
       "Le héros tente le tombé. Un… deux… TROIS ! C'est fini, le héros gagne ! Ferveur +4.",
+    ]);
+  });
+
+  it("REQ-53 announces the villain as the winner at a three count", async () => {
+    const cards = ["m frappe", "m finisher", "m provocation", "m frappe", "m projection", "m tombé"];
+
+    expect((await play("3", ...cards)).at(-3)).toEqual([
+      "Le méchant tente le tombé. Un… deux… TROIS ! C'est fini, le méchant gagne ! Ferveur +4.",
     ]);
   });
 
@@ -322,7 +341,7 @@ describe("terminal", () => {
   it("REQ-44 REQ-51 shows the beaten wrestler and no choice after a three count", async () => {
     const threeCount = ["h frappe", "h projection", "h tombé", "h frappe", "h finisher", "h tombé"];
 
-    expect((await play("1", ...threeCount)).at(-1)).toEqual([
+    expect((await play("1", ...threeCount)).at(-2)).toEqual([
       "  Héros    ██████  souffle 6  debout",
       "  Méchant  ░░░░░░  souffle 0  battu",
       "  Tension  ░░░░░░  0",
@@ -333,13 +352,13 @@ describe("terminal", () => {
   it("REQ-44 REQ-51 shows the hero beaten and no choice when the villain wins", async () => {
     const threeCount = ["m frappe", "m projection", "m tombé", "m frappe", "m finisher", "m tombé"];
 
-    expect((await play("3", ...threeCount)).at(-1)?.[0]).toBe("  Héros    ░░░░░░  souffle 0  battu");
+    expect((await play("3", ...threeCount)).at(-2)?.[0]).toBe("  Héros    ░░░░░░  souffle 0  battu");
   });
 
   it("REQ-44 REQ-51 shows no choice once every beat is filled", async () => {
     const raised = ["h frappe", "h projection", "h provocation"];
 
-    expect((await play("1", ...raised, ...raised, "h frappe")).at(-1)?.[1]).toBe(
+    expect((await play("1", ...raised, ...raised, "h frappe")).at(-2)?.[1]).toBe(
       "  Méchant  ░░░░░░  souffle 0  sonné",
     );
   });
@@ -525,13 +544,16 @@ describe("terminal", () => {
     expect(await play("2", "m frappe", "r")).toEqual([...placed, ...(await play("2")).slice(-2)]);
   });
 
-  it("REQ-11 leaves the script as it is from a beat with no card yet", async () => {
+  it.each(["2", "8", "10"])("REQ-11 says that beat %s has no card yet", async (beat) => {
     const placed = await play("2", "m frappe");
 
-    expect(await play("2", "m frappe", "r 8")).toEqual([...placed, ...placed.slice(-2)]);
+    expect(await play("2", "m frappe", `r ${beat}`)).toEqual([
+      ...placed,
+      [`Il n'y a pas encore de carte au temps ${beat}.`],
+    ]);
   });
 
-  it.each(["r", "r 1"])("REQ-43 AC-34 refuses %s on an empty script", async (typed) => {
+  it.each(["r", "r 1", "r 8"])("REQ-43 AC-34 refuses %s on an empty script", async (typed) => {
     expect(await play("2", typed)).toEqual([...(await play("2")), ["Le script est vide."]]);
   });
 
@@ -546,5 +568,167 @@ describe("terminal", () => {
 
   it("REQ-47 does not understand r before a contract is picked", async () => {
     expect(await play("r")).toEqual([...start, [notUnderstood]]);
+  });
+
+  it("REQ-35 REQ-56 REQ-57 AC-50 shows the outcome by itself after the last card", async () => {
+    expect((await play("1", ...perfectMatch)).at(-1)).toEqual(perfectOutcome);
+  });
+
+  it.each([
+    [
+      "the target reached",
+      "1",
+      ["m frappe", "h frappe", "h projection", "h tombé", "h frappe", "h finisher", "h tombé"],
+      [
+        "Objectif atteint ! Ferveur 14, objectif 13, maximum 15.",
+        "Moment le plus fort : temps 7, tombé du héros (ferveur +5).",
+      ],
+    ],
+    [
+      "AC-20, the target not reached",
+      "2",
+      [
+        "m frappe",
+        "m projection",
+        "m provocation",
+        "h frappe",
+        "h finisher",
+        "h tombé",
+        "h frappe",
+        "h projection",
+        "h tombé",
+      ],
+      [
+        "Contrat rempli. Ferveur 18, objectif 20, maximum 22. Le public en voulait plus.",
+        "Moment le plus fort : temps 9, tombé du héros (ferveur +8).",
+      ],
+    ],
+    [
+      "AC-25, ended early",
+      "1",
+      ["h frappe", "h finisher", "h tombé", "h frappe", "h projection", "h tombé"],
+      [
+        "Contrat manqué : le match finit au temps 6, il devait finir au temps 7.",
+        "Moment le plus fort : temps 6, tombé du héros (ferveur +4).",
+      ],
+    ],
+    [
+      "AC-26, no end",
+      "1",
+      ["h frappe", "h projection", "h tombé", "h frappe", "h projection", "h tombé", "h frappe"],
+      [
+        "Contrat manqué : le match n'est pas fini.",
+        "Moment le plus fort : temps 6, tombé du héros (ferveur +4).",
+      ],
+    ],
+    [
+      "AC-40, two reasons",
+      "3",
+      ["m frappe", "h frappe", "h projection", "h provocation", "h frappe", "h projection", "h tombé"],
+      [
+        "Contrat manqué : le méchant devait gagner.",
+        "Contrat manqué : le match finit au temps 7, il devait finir au temps 9.",
+        "Moment le plus fort : temps 7, tombé du héros (ferveur +5).",
+      ],
+    ],
+    [
+      "the hero had to win",
+      "2",
+      ["m frappe", "m projection", "m provocation", "m frappe", "m projection", "m tombé"],
+      [
+        "Contrat manqué : le héros devait gagner.",
+        "Contrat manqué : le match finit au temps 6, il devait finir au temps 9.",
+        "Moment le plus fort : temps 6, tombé du méchant (ferveur +4).",
+      ],
+    ],
+  ])("REQ-34 REQ-35 REQ-56 REQ-57 words the outcome: %s", async (_, contract, cards, outcome) => {
+    expect((await play(contract, ...cards)).at(-1)).toEqual([...outcome, invitation]);
+  });
+
+  it.each(["0", "1", "9"])("REQ-09 REQ-52 answers %s once the match is over", async (typed) => {
+    expect(await play("1", ...perfectMatch, typed)).toEqual([
+      ...(await play("1", ...perfectMatch)),
+      ["Le match est déjà fini."],
+    ]);
+  });
+
+  it.each(["0", "1", "9"])("REQ-10 REQ-52 answers %s once every beat is filled", async (typed) => {
+    const raised = ["h frappe", "h projection", "h provocation"];
+
+    expect((await play("1", ...raised, ...raised, "h frappe", typed)).at(-1)).toEqual([
+      "Tous les temps sont remplis. Lance le match, ou retire une carte.",
+    ]);
+  });
+
+  it.each(["0", "1", "9"])("REQ-52 REQ-55 answers %s when nothing can be placed", async (typed) => {
+    const strikes = ["h frappe", "m frappe", "h frappe", "m frappe", "h frappe"];
+
+    expect((await play("1", ...strikes, "h provocation", typed)).at(-1)).toEqual([
+      "Aucune action possible. Retire des cartes.",
+    ]);
+  });
+
+  it("REQ-31 REQ-35 REQ-48 REQ-57 plays the match again beat by beat, then shows the outcome", async () => {
+    expect(await play("1", ...perfectMatch, "lancer")).toEqual([
+      ...(await play("1", ...perfectMatch)),
+      [
+        "Temps 1 — Méchant : frappe | héros sonné (5) | méchant debout (6) | tension 1 | ferveur 0",
+        "Temps 2 — Héros : frappe | héros debout (5) | méchant sonné (5) | tension 1 | ferveur 1",
+        "Temps 3 — Héros : finisher | héros debout (5) | méchant au sol (2) | tension 1 | ferveur 4",
+        "Temps 4 — Héros : tombé | héros debout (5) | méchant debout (3) | tension 1 | ferveur 7",
+        "Un… deux… Simplement deux !",
+        "Temps 5 — Héros : frappe | héros debout (5) | méchant sonné (2) | tension 1 | ferveur 8",
+        "Temps 6 — Héros : projection | héros debout (5) | méchant au sol (0) | tension 1 | ferveur 10",
+        "Temps 7 — Héros : tombé | héros debout (5) | méchant battu (0) | tension 1 | ferveur 15",
+        "Un… deux… trois ! Le héros gagne.",
+      ],
+      perfectOutcome,
+    ]);
+  });
+
+  it("REQ-31 REQ-48 AC-23 AC-41 shows the comeback at beat 4 and « Simplement deux ! » after beat 6 only", async () => {
+    const cards = ["m frappe", "m projection", "m provocation", "h comeback", "h finisher", "h tombé"];
+    const run = (await play("2", ...cards, "h frappe", "h projection", "h tombé", "lancer")).at(-2) ?? [];
+
+    expect(run).toContain(
+      "Temps 4 — Héros : comeback | héros debout (3) | méchant sonné (4) | tension 0 | ferveur 8",
+    );
+    expect(
+      run.flatMap((line, index) => (line === "Un… deux… Simplement deux !" ? [run[index - 1]] : [])),
+    ).toEqual([expect.stringMatching(/^Temps 6 — Héros : tombé /)]);
+  });
+
+  it("REQ-31 announces the villain at the three count of a run", async () => {
+    const cards = ["m frappe", "m finisher", "m provocation", "m frappe", "m projection", "m tombé"];
+
+    expect((await play("3", ...cards, "lancer")).at(-2)?.at(-1)).toBe("Un… deux… trois ! Le méchant gagne.");
+  });
+
+  it("REQ-31 plays a match without an end to its last beat", async () => {
+    const raised = ["h frappe", "h projection", "h provocation"];
+
+    expect((await play("1", ...raised, ...raised, "h frappe", "lancer")).at(-2)?.at(-1)).toMatch(
+      /^Temps 7 — /,
+    );
+  });
+
+  it.each([
+    [[], 9],
+    [["m frappe", "m projection", "m provocation"], 6],
+  ])("REQ-12 AC-12 says how many beats are empty after %j", async (cards, left) => {
+    expect(await play("2", ...cards, "lancer")).toEqual([
+      ...(await play("2", ...cards)),
+      [`Il reste ${left} temps à remplir.`],
+    ]);
+  });
+
+  it("REQ-38 AC-28 keeps the script after a run", async () => {
+    expect((await play("1", ...perfectMatch, "lancer", "r")).slice(-2)).toEqual(
+      (await play("1", ...perfectMatch, "r")).slice(-2),
+    );
+  });
+
+  it("REQ-47 does not understand lancer before a contract is picked", async () => {
+    expect(await play("lancer")).toEqual([...start, [notUnderstood]]);
   });
 });

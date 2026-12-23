@@ -21,6 +21,13 @@ import {
   takeBack,
   viewDraft,
 } from "../application/draft.ts";
+import {
+  type MatchRun,
+  type MissingPart,
+  type Outcome,
+  type PlayedBeat,
+  runMatch,
+} from "../application/run.ts";
 import { exampleBeats, exampleContract } from "./example.ts";
 
 const wrestlerText: Record<Wrestler, string> = { hero: "Le héros", villain: "Le méchant" };
@@ -58,7 +65,7 @@ const moveSentences: Record<Move, string> = {
     "Comeback : réservé au héros. Avec 3 de tension et le méchant debout, il le sonne, et toute la tension explose.",
   pin: "Tombé : si l'autre est au sol. À 0 souffle, c'est fini. Sinon il se dégage et reprend 1 souffle.",
 };
-/** Why a card is refused (design.md › Refusals). */
+/** Why a card, taking one back or a run is refused (design.md › Refusals). */
 const refusalText = {
   matchOver: () => "Le match est déjà fini.",
   everyBeatFilled: () => "Tous les temps sont remplis. Lance le match, ou retire une carte.",
@@ -73,12 +80,15 @@ const refusalText = {
   opponentNotDown: (card) => opponentMustBe(card, "au sol"),
   tensionBelow3: () => "Impossible : il faut au moins 3 de tension.",
   scriptEmpty: () => "Le script est vide.",
-  beatsEmpty: () => "Il reste des temps à remplir.",
-} satisfies Record<Reason, (card: Card) => string>;
+  beatsEmpty: ({ contract, script }: Draft) => `Il reste ${contract.beats - script.length} temps à remplir.`,
+} satisfies Record<Reason, (refused: Card & Draft) => string>;
 const commandsText =
-  "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », r (retirer la dernière carte) ou « r 4 » (retirer tout depuis le temps 4), a (aide), c (contrats), q (quitter).";
+  "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », r (retirer la dernière carte) ou « r 4 » (retirer tout depuis le temps 4), lancer (revoir le match), a (aide), c (contrats), q (quitter).";
 const notUnderstoodText = `Je n'ai pas compris. ${commandsText}`;
 const notListedText = "Tape un numéro de la liste.";
+const nothingPlayableText = "Aucune action possible. Retire des cartes.";
+const invitation =
+  "Tape « r 4 » pour changer la suite, « lancer » pour revoir le match, « c » pour un autre contrat.";
 const afterMoves =
   "La tension monte quand le méchant domine. Un catcheur sonné ne peut que frapper ou faire un comeback.";
 
@@ -143,12 +153,11 @@ function contractText(contract: Contract): string[] {
   ];
 }
 
-/** The ring, then the choices unless the match is over or every beat is filled (design.md › Screens). */
+/** The ring, then the choices; the outcome instead once the match is over or every beat is filled (REQ-56). */
 function draftBlocks(draft: Draft): string[][] {
   const view = viewDraft(draft);
   const { beats, target } = draft.contract;
   const beat = draft.script.length + 1;
-  const matchOver = view.hero.condition === "defeated" || view.villain.condition === "defeated";
   const wrestlerLine = (wrestler: Wrestler) => {
     const { condition, stamina } = view[wrestler];
     return `  ${nameText[wrestler].padEnd(7)}  ${gauge(stamina)}  souffle ${stamina}  ${conditionText[condition]}`;
@@ -159,16 +168,91 @@ function draftBlocks(draft: Draft): string[][] {
     `  Tension  ${gauge(view.tension)}  ${view.tension}`,
     `  FERVEUR  ${view.fervour}  (objectif ${target})`,
   ];
-  if (matchOver || beat > beats) return [ring];
+  const run = runMatch(draft);
+  if (run.tag === "run") return [ring, outcomeText(draft.contract, run)];
   const choices = listPlayable(draft).map((playable, index) => choiceText(index + 1, playable, view));
   return [
     ring,
     [
       `TEMPS ${beat} SUR ${beats} — que se passe-t-il ?`,
       ...(beat === beats ? ["Dernier temps : le match doit finir maintenant !"] : []),
-      ...(choices.length > 0 ? choices : ["Aucune action possible. Retire des cartes."]),
+      ...(choices.length > 0 ? choices : [nothingPlayableText]),
     ],
   ];
+}
+
+/** One line per beat, and the referee's count after each pin (design.md › Run). */
+function playByPlayText(playByPlay: readonly PlayedBeat[]): string[] {
+  return playByPlay.flatMap((played, index) => {
+    const { card, tension, fervour } = played;
+    const wrestlerState = (wrestler: Wrestler) =>
+      `${nameText[wrestler].toLowerCase()} ${conditionText[played[wrestler].condition]} (${played[wrestler].stamina})`;
+    const beat = [
+      `Temps ${index + 1} — ${nameText[card.wrestler]} : ${moveText[card.move]}`,
+      wrestlerState("hero"),
+      wrestlerState("villain"),
+      `tension ${tension}`,
+      `ferveur ${fervour}`,
+    ].join(" | ");
+    return card.move === "pin" ? [beat, countText(played)] : [beat];
+  });
+}
+
+function countText({ card: { wrestler }, hero, villain }: PlayedBeat): string {
+  const opponent = wrestler === "hero" ? villain : hero;
+  return opponent.condition === "defeated"
+    ? `Un… deux… trois ! ${wrestlerText[wrestler]} gagne.`
+    : "Un… deux… Simplement deux !";
+}
+
+/** The verdict, the strongest moment, then what to do next (design.md › Outcome). */
+function outcomeText(contract: Contract, { outcome, playByPlay, strongestMoment }: MatchRun): string[] {
+  const strongest = playByPlay.flatMap(({ card: { wrestler, move } }, index) =>
+    index + 1 === strongestMoment?.beat
+      ? [
+          `Moment le plus fort : temps ${strongestMoment.beat}, ${moveText[move]} ${ofText[wrestler]} (ferveur +${strongestMoment.raise}).`,
+        ]
+      : [],
+  );
+  return [
+    ...(outcome.tag === "failed"
+      ? outcome.missing.map((missing) => `Contrat manqué : ${missingText(contract, missing)}`)
+      : [fulfilledText(contract, outcome)]),
+    ...strongest,
+    invitation,
+  ];
+}
+
+function missingText({ winner, beats }: Contract, missing: MissingPart): string {
+  switch (missing.part) {
+    case "wrongWinner":
+      return `${wrestlerText[winner].toLowerCase()} devait gagner.`;
+    case "endedEarly":
+      return `le match finit au temps ${missing.beat}, il devait finir au temps ${beats}.`;
+    case "didNotEnd":
+      return "le match n'est pas fini.";
+  }
+}
+
+function fulfilledText(
+  { target, maximum }: Contract,
+  { fervour, targetReached, perfectMatch }: Extract<Outcome, { tag: "fulfilled" }>,
+): string {
+  const figures = `Ferveur ${fervour}, objectif ${target}, maximum ${maximum}.`;
+  if (perfectMatch) return `Match parfait ! ${figures}`;
+  if (targetReached) return `Objectif atteint ! ${figures}`;
+  return `Contrat rempli. ${figures} Le public en voulait plus.`;
+}
+
+/** Why a number names no card: nothing more can be placed, or it is not in the list (design.md › Refusals). */
+function unlistedText(draft: Draft): string {
+  if (listPlayable(draft).length > 0) return notListedText;
+  // These two reasons hold for any card and come before all others (REQ-42), so one card tells.
+  const placed = placeCard(draft, { wrestler: "hero", move: "strike" });
+  if (placed.tag === "refused" && (placed.reason === "matchOver" || placed.reason === "everyBeatFilled")) {
+    return refusalText[placed.reason]();
+  }
+  return nothingPlayableText;
 }
 
 /** Stamina and tension go from 0 to 6. */
@@ -327,16 +411,25 @@ export async function playInTerminal(
     } else if (takeBackCommand.test(command)) {
       const beat = takeBackCommand.exec(command)?.[1];
       const takenBack = takeBack(draft, beat === undefined ? undefined : Number(beat));
-      if (takenBack.tag === "draft") {
+      if (takenBack.tag === "refused") {
+        answer([refusalText.scriptEmpty()]);
+      } else if (Number(beat) > draft.script.length) {
+        answer([`Il n'y a pas encore de carte au temps ${beat}.`]);
+      } else {
         draft = takenBack;
         answer(...draftBlocks(draft));
+      }
+    } else if (command === "lancer") {
+      const run = runMatch(draft);
+      if (run.tag === "run") {
+        answer(playByPlayText(run.playByPlay), outcomeText(draft.contract, run));
       } else {
-        answer([refusalText.scriptEmpty()]);
+        answer([refusalText.beatsEmpty(draft)]);
       }
     } else {
       const card = isNumber(command) ? listPlayable(draft)[Number(command) - 1]?.card : readCard(command);
       if (card === undefined) {
-        answer([isNumber(command) ? notListedText : notUnderstoodText]);
+        answer([isNumber(command) ? unlistedText(draft) : notUnderstoodText]);
         continue;
       }
       const placed = placeCard(draft, card);
@@ -345,7 +438,7 @@ export async function playInTerminal(
         draft = placed;
         answer([commentary], ...draftBlocks(draft));
       } else {
-        answer([refusalText[placed.reason](card)]);
+        answer([refusalText[placed.reason]({ ...card, ...draft })]);
       }
     }
   }
