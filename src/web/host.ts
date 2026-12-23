@@ -1,6 +1,13 @@
-import { type Board, type Card, type Refusal, type Wrestler, viewBoard } from "../modules/match/index.ts";
+import {
+  type Board,
+  type Card,
+  type Reason,
+  type Refusal,
+  type Wrestler,
+  viewBoard,
+} from "../modules/match/index.ts";
 import { isSameCard, isStuck, type TableState } from "./table-state.ts";
-import { cardText, contractText, moveText, wrestlerText } from "./text.ts";
+import { cardText, contractText, moveText, theCardText, wrestlerText } from "./text.ts";
 
 /** What the host says of the last thing the player did (design.md › What the host says). */
 export function hostText(table: TableState): string {
@@ -11,11 +18,8 @@ export function hostText(table: TableState): string {
       const welcome = name === "Premier soir" ? "Bienvenue ! Les cartes relevées sont jouables. " : "";
       return `${welcome}${contractText[name]?.hint}`;
     }
-    case "laid": {
-      const firstToMend = board.toMend.length > 0 && board.draft.script.length + 1;
-      const mend = firstToMend ? ` Mais la suite coince au temps ${firstToMend}.` : "";
-      return `${laidText(board, said.beat)}${mend}${isStuck(table) ? ` ${stuckText}` : ""}`;
-    }
+    case "laid":
+      return `${laidText(board, said.beat)}${mendText(board)}${isStuck(table) ? ` ${stuckText}` : ""}`;
     case "refused":
       return refusalText[said.reason](said.card, board);
     case "chosen": {
@@ -63,6 +67,35 @@ function laidText(board: Board, beat: number): string {
   };
   return view.tension > tensionBefore ? `${ringText()} Ça gronde : tension ${view.tension} !` : ringText();
 }
+
+/** Why the first card to mend is refused, or that the match is already over (REQ-64); nothing when none is to mend. */
+function mendText(board: Board): string {
+  const {
+    beats,
+    toMend: [blocked],
+    mendReason,
+  } = viewBoard(board);
+  if (blocked === undefined || mendReason === undefined) return "";
+  if (mendReason === "matchOver")
+    return ` Mais le match finit au temps ${beats.length} : la suite est en trop.`;
+  const why = whyText[mendReason];
+  if (why === undefined) throw new Error(`no card to mend is refused for ${mendReason}`);
+  return ` Mais au temps ${beats.length + 1}, ${theCardText[blocked.move]} ne passe plus : ${why(blocked)}.`;
+}
+
+/** {why} of design.md › What the host says; a card kept on the board is never refused for the other reasons. */
+const whyText: Partial<Record<Reason, (card: Card) => string>> = {
+  wrestlerDown: ({ wrestler }) => `${wrestlerText[wrestler].toLowerCase()} est au sol`,
+  wrestlerDazed: ({ wrestler }) => `${wrestlerText[wrestler].toLowerCase()} est sonné`,
+  noneLeft: () => "il n'en reste plus en main",
+  opponentNotStanding: ({ wrestler }) => `${opponentText(wrestler)} n'est pas debout`,
+  opponentNotDazed: ({ wrestler }) => `${opponentText(wrestler)} n'est pas sonné`,
+  opponentNotDazedOrDown: ({ wrestler }) => `${opponentText(wrestler)} n'est ni sonné ni au sol`,
+  opponentNotDown: ({ wrestler }) => `${opponentText(wrestler)} n'est pas au sol`,
+  tensionBelow3: () => "il faut 3 de tension",
+};
+
+const opponentText = (wrestler: Wrestler): string => wrestlerText[opponentOf(wrestler)].toLowerCase();
 
 /** No card fits the chosen beat while the match is not written (REQ-55). */
 const stuckText = "Aucune carte ne passe ici. Change un temps plus tôt.";

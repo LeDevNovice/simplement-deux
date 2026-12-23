@@ -173,7 +173,7 @@
           "message": "feat: say why the match stops following",
           "content": "Change what M2.5 shows for the cards to mend, after the human's trial: the first one blocked, the next ones waiting, all left over once the match is over; the host says why, from `mendReason`. The accessible names follow (`; bloquée`, `; en attente`, `; en trop`, in place of `; à revoir`). The page only: no change in the module. REQ-64 was reworded: the tests that name it change with it, and keep its id. REQ-64; AC-75, and AC-55 to AC-58 as shown on the page. design.md › Web page › Screens, What the host says.",
           "verification": "`node scripts/harness/verify.mjs` is green, with a unit test for each reason of the table of design.md; `pnpm e2e` is green on both screen sizes, with the three boards of AC-75; no `?` is left on a card; the progress note holds a screenshot path for each size, compared with maquette-5-bloquee.png and maquette-6-bloquee-telephone.png",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M2.10",

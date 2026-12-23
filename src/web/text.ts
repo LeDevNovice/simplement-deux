@@ -22,6 +22,16 @@ export const cardText: Record<Move, string> = {
   pin: "Tombé",
 };
 
+/** A card named in a sentence of the host (design.md › What the host says). */
+export const theCardText: Record<Move, string> = {
+  strike: "la frappe",
+  slam: "la projection",
+  taunt: "la provoc'",
+  finisher: "le finisher",
+  comeback: "le comeback",
+  pin: "le tombé",
+};
+
 /** The level and the hint of each contract, by name (design.md › Screens, Hints). */
 export const contractText: Readonly<Record<string, { readonly level: string; readonly hint: string }>> = {
   "Premier soir": {

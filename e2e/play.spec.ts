@@ -1,4 +1,4 @@
-import { type Page, expect, test } from "@playwright/test";
+import { type Locator, type Page, expect, test } from "@playwright/test";
 
 const board = (page: Page) => page.getByRole("list", { name: "Plateau" });
 const chosenBeat = (page: Page) => board(page).locator("[aria-current]");
@@ -245,7 +245,13 @@ const ac27 = [
   "Héros, tombé",
 ];
 
-test("REQ-62 REQ-64 AC-55 AC-56 the cards that no longer follow go askew, until V: strike mends them", async ({
+/** The cards to mend whose accessible name ends with their state, and the tag they show. */
+const toMend = (page: Page, state: string) =>
+  board(page).getByRole("img", { name: new RegExp(` ; ${state}$`) });
+const beatsOf = (cards: Locator) =>
+  cards.evaluateAll((each) => each.map((card) => card.getAttribute("aria-label")?.split(" : ")[0]));
+
+test("REQ-62 REQ-64 AC-55 AC-56 AC-75 the first card to mend is blocked and says why, until V: strike mends them", async ({
   page,
 }, testInfo) => {
   await tap(page, ...ac27);
@@ -254,7 +260,7 @@ test("REQ-62 REQ-64 AC-55 AC-56 the cards that no longer follow go askew, until 
   await tap(page, "Héros, provocation");
 
   await expect(page.getByRole("status")).toHaveText(
-    "Le héros nargue la salle… et le méchant se relève ! Mais la suite coince au temps 4.",
+    "Le héros nargue la salle… et le méchant se relève ! Mais au temps 4, le tombé ne passe plus : le méchant n'est pas au sol.",
   );
   expect(await placeNames(page)).toEqual([
     "Temps 1 : méchant, frappe",
@@ -265,21 +271,50 @@ test("REQ-62 REQ-64 AC-55 AC-56 the cards that no longer follow go askew, until 
     "Temps 6 : héros, projection",
     "Temps 7 : héros, tombé",
   ]);
-  const toMend = board(page).getByRole("img", { name: /à revoir$/ });
-  await expect(toMend).toHaveCount(4);
-  await expect(board(page).locator(".to-mend")).toHaveCount(4);
+  expect(await beatsOf(toMend(page, "bloquée"))).toEqual(["Temps 4"]);
+  expect(await beatsOf(toMend(page, "en attente"))).toEqual(["Temps 5", "Temps 6", "Temps 7"]);
+  await expect(toMend(page, "bloquée")).toContainText("Bloquée");
+  await expect(toMend(page, "en attente")).toContainText(["Attend", "Attend", "Attend"]);
+  await expect(board(page)).not.toContainText("?");
   await expect(chosenBeat(page)).toContainText("Tombé");
   await expect(track(page)).toHaveAccessibleName("Ferveur 2 : objectif 13, maximum 15");
-  await page.screenshot({ path: testInfo.outputPath("ac-55.png") });
+  await page.screenshot({ path: testInfo.outputPath("ac-75.png") });
 
   await tap(page, "Méchant, frappe");
-  await expect(toMend).toHaveCount(0);
+  await expect(board(page).getByRole("img", { name: / ; (bloquée|en attente|en trop)$/ })).toHaveCount(0);
   expect((await placeNames(page)).slice(-3)).toEqual([
     "Temps 5 : héros, frappe",
     "Temps 6 : héros, projection",
     "Temps 7 : héros, tombé",
   ]);
   await expect(track(page)).toHaveAccessibleName("Ferveur 8 : objectif 13, maximum 15");
+});
+
+test("REQ-64 AC-57 AC-75 the finisher of beat 6 is blocked once none is left in hand", async ({ page }) => {
+  await tap(page, "Méchant, frappe", "Héros, frappe", "Héros, projection", "Héros, tombé");
+  await tap(page, "Héros, frappe", "Héros, finisher", "Héros, tombé");
+  await tapBeat(page, 3);
+  await tap(page, "Héros, finisher");
+
+  await expect(page.getByRole("status")).toHaveText(
+    /Mais au temps 6, le finisher ne passe plus : il n'en reste plus en main\.$/,
+  );
+  expect(await beatsOf(toMend(page, "bloquée"))).toEqual(["Temps 6"]);
+  expect(await beatsOf(toMend(page, "en attente"))).toEqual(["Temps 7"]);
+});
+
+test("REQ-64 AC-58 AC-75 the card after the three count is left over", async ({ page }) => {
+  await tap(page, "Héros, frappe", "Héros, finisher", "Héros, tombé", "Héros, frappe");
+  await tap(page, "Héros, projection", "Héros, provocation", "Méchant, frappe");
+  await tapBeat(page, 6);
+  await tap(page, "Héros, tombé");
+
+  await expect(page.getByRole("status")).toHaveText(
+    "Un… deux… trois ! C'est fini, le héros gagne ! Mais le match finit au temps 6 : la suite est en trop.",
+  );
+  expect(await beatsOf(toMend(page, "en trop"))).toEqual(["Temps 7"]);
+  await expect(toMend(page, "en trop")).toContainText("En trop");
+  await expect(board(page).getByRole("img", { name: / ; (bloquée|en attente)$/ })).toHaveCount(0);
 });
 
 test("REQ-71 REQ-70 Ranger les cartes empties the board, and Annuler brings it back", async ({ page }) => {

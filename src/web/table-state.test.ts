@@ -112,7 +112,7 @@ describe("change a card of the board", () => {
     expect(table.chosenBeat).toBeUndefined();
   });
 
-  it("REQ-62 REQ-64 AC-55 sets the cards that no longer follow to mend, and names the first one", () => {
+  it("REQ-62 REQ-64 AC-55 AC-75 sets the cards that no longer follow to mend, and says why the first one is refused", () => {
     const table = changed("Premier soir", perfectFirstNight, 3, "H: taunt");
     const { beats, toMend, mendReason } = viewBoard(table.board);
     expect(beats.map(({ card }) => card)).toEqual(cards("V: strike, H: strike, H: taunt"));
@@ -125,7 +125,7 @@ describe("change a card of the board", () => {
     expect(mendReason).toBe("opponentNotDown");
     expect(table.chosenBeat).toBe(4);
     expect(hostText(table)).toBe(
-      "Le héros nargue la salle… et le méchant se relève ! Mais la suite coince au temps 4.",
+      "Le héros nargue la salle… et le méchant se relève ! Mais au temps 4, le tombé ne passe plus : le méchant n'est pas au sol.",
     );
   });
 
@@ -141,25 +141,79 @@ describe("change a card of the board", () => {
     expect(fervourOf(table)).toBe(8);
   });
 
-  it("REQ-62 AC-57 sets beats 6 and 7 to mend once no hero finisher is left", () => {
+  it("REQ-62 REQ-64 AC-57 AC-75 sets beats 6 and 7 to mend once no hero finisher is left", () => {
     const script = "V: strike, H: strike, H: slam, H: pin, H: strike, H: finisher, H: pin";
     const table = changed("Premier soir", script, 3, "H: finisher");
     expect(viewBoard(table.board).beats).toHaveLength(5);
     expect(fervourOf(table)).toBe(8);
     expect(table.board.toMend).toEqual(cards("H: finisher, H: pin"));
-    expect(hostText(table)).toMatch(/ Mais la suite coince au temps 6\.$/);
+    expect(hostText(table)).toMatch(
+      / Mais au temps 6, le finisher ne passe plus : il n'en reste plus en main\.$/,
+    );
   });
 
-  it("REQ-62 AC-58 ends the match at beat 6 and sets beat 7 to mend; no beat is chosen", () => {
+  it("REQ-62 REQ-64 AC-58 AC-75 ends the match at beat 6 and sets beat 7 to mend; no beat is chosen", () => {
     const script = "H: strike, H: finisher, H: pin, H: strike, H: slam, H: taunt, V: strike";
     const table = changed("Premier soir", script, 6, "H: pin");
     expect(fervourOf(table)).toBe(14);
     expect(table.board.toMend).toEqual(cards("V: strike"));
     expect(table.chosenBeat).toBeUndefined();
     expect(hostText(table)).toBe(
-      "Un… deux… trois ! C'est fini, le héros gagne ! Mais la suite coince au temps 7.",
+      "Un… deux… trois ! C'est fini, le héros gagne ! Mais le match finit au temps 6 : la suite est en trop.",
     );
   });
+});
+
+describe("why the first card to mend is refused", () => {
+  it.each([
+    [
+      "Le comeback",
+      "V: strike, V: taunt, H: strike",
+      2,
+      "V: slam",
+      "Mais au temps 3, la frappe ne passe plus : le héros est au sol.",
+    ],
+    [
+      "Premier soir",
+      "H: strike, H: slam",
+      1,
+      "V: strike",
+      "Mais au temps 2, la projection ne passe plus : le héros est sonné.",
+    ],
+    [
+      "Premier soir",
+      "H: strike, H: taunt, H: strike",
+      2,
+      "H: slam",
+      "Mais au temps 3, la frappe ne passe plus : le méchant n'est pas debout.",
+    ],
+    [
+      "Premier soir",
+      "V: strike, H: strike, V: strike, H: strike, H: slam",
+      4,
+      "V: taunt",
+      "Mais au temps 5, la projection ne passe plus : le méchant n'est pas sonné.",
+    ],
+    [
+      "Premier soir",
+      "H: strike, H: slam, H: taunt",
+      2,
+      "H: taunt",
+      "Mais au temps 3, la provoc' ne passe plus : le méchant n'est ni sonné ni au sol.",
+    ],
+    [
+      "Le comeback",
+      "V: strike, V: taunt, H: strike, H: slam, H: pin, H: comeback",
+      3,
+      "H: comeback",
+      "Mais au temps 6, le comeback ne passe plus : il faut 3 de tension.",
+    ],
+  ])(
+    "REQ-64 on « %s » with %s, laying on beat %i %s ends with « %s »",
+    (name, script, beat, card, sentence) => {
+      expect(hostText(changed(name, script, beat, card)).endsWith(` ${sentence}`)).toBe(true);
+    },
+  );
 });
 
 describe("what the host says", () => {

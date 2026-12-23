@@ -90,8 +90,8 @@ function BoardPlaces({ table: { board, chosenBeat }, view, onChoose }: BoardPlac
 
 type PlaceProps = { readonly beat: number; readonly lastBeat: number; readonly view: BoardView };
 
-/** A card of the match, a card to mend, askew (REQ-64), or the number of an empty beat. */
-function Place({ beat, lastBeat, view: { beats, toMend } }: PlaceProps) {
+/** A card of the match, a card to mend (REQ-64), or the number of an empty beat. */
+function Place({ beat, lastBeat, view: { beats, toMend, mendReason } }: PlaceProps) {
   const laid = beats[beat - 1];
   const cardName = (card: Card) =>
     `Temps ${beat} : ${nameText[card.wrestler].toLowerCase()}, ${moveText[card.move]}`;
@@ -104,10 +104,12 @@ function Place({ beat, lastBeat, view: { beats, toMend } }: PlaceProps) {
           {beat === lastBeat && <small>Fin</small>}
         </>
       );
+    const { state, tag, name } =
+      mendReason === "matchOver" ? leftOver : beat === beats.length + 1 ? blocked : waiting;
     return (
-      <span role="img" className="to-mend" aria-label={`${cardName(mended)} ; à revoir`}>
+      <span role="img" className={`to-mend ${state}`} aria-label={`${cardName(mended)} ; ${name}`}>
         <CardFace card={mended} />
-        <span className="mend">?</span>
+        <span className="mend">{tag}</span>
       </span>
     );
   }
@@ -126,6 +128,12 @@ function Place({ beat, lastBeat, view: { beats, toMend } }: PlaceProps) {
     </span>
   );
 }
+
+/** The first card to mend, the next ones, or all of them once the match is over (design.md › Card on the board); the
+ * accessible name says the state in full. */
+const blocked = { state: "blocked", tag: "Bloquée", name: "bloquée" };
+const waiting = { state: "waiting", tag: "Attend", name: "en attente" };
+const leftOver = { state: "left-over", tag: "En trop", name: "en trop" };
 
 /** The fervour won or lost on a beat, as printed on its card: `+3`, `−3`. */
 const gainText = (gain: number) => (gain > 0 ? `+${gain}` : `−${-gain}`);
