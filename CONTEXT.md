@@ -62,6 +62,8 @@ docs/cadrage/03-pitch.md, unless marked).
 | Record | `record` | Best fervour of a fulfilled contract, on this device |
 | Règle du jeu | `rulebook` | |
 | Présentateur | `host` | Says what happens, on the page |
+| Piste | `track` | On the page: the places of the fervour, from 0 to the maximum |
+| Niveau | `level` | On the page: `Facile`, `Moyen` or `Difficile`, per contract |
 
 ## Context map
 

@@ -138,7 +138,7 @@
           "message": "build: open the boxed game in a browser",
           "content": "The web tool chain of ADR-0005, crossed from end to end by one thin slice. Dependencies, exact versions: react and react-dom 19.3.1; dev: vite 8.4.3, @playwright/test 1.66.0, @types/react 19.3.4, @types/react-dom 19.3.0, @fontsource/chango and @fontsource/grandstander 5.3.1. Scripts `web` (vite), `build` (vite build), `preview` (vite preview --strictPort), `e2e` (vite build, then playwright test). `index.html` (French), `vite.config.ts` with `base: \"./\"`, `playwright.config.ts` with two projects, 1280 × 800 and 390 × 740, over the built page. `src/web/vite-env.d.ts` references `vite/client`: without it, TypeScript 7 refuses style imports. `test-results/` in `.gitignore` and `.prettierignore`. The box and its lid; behind it, the table with the three contracts, the goal, the empty board and the host with the hint. No card yet. REQ-58, REQ-60, REQ-81; AC-52 (box only), AC-53 (without the hand), AC-72 (page load). design.md › Web page › Look, Screens.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with one test that opens the box, picks « Le comeback » and reads « Le héros doit gagner au temps 9. Amène le pion jusqu'à 20 ! » and its hint, and one that fails if a request leaves the page's address; `dist/index.html` holds no address starting with `/`",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M2.2",

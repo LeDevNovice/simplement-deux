@@ -13,3 +13,4 @@ AGENTS.override.md
 *.tsbuildinfo
 reports/
 .stryker-tmp/
+test-results/
