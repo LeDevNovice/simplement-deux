@@ -51,7 +51,8 @@ export type Reason =
   | "opponentNotDown"
   | "tensionBelow3"
   | "scriptEmpty"
-  | "beatsEmpty";
+  | "beatsEmpty"
+  | "earlierBeatFirst";
 
 export type Refusal = { readonly tag: "refused"; readonly reason: Reason };
 
@@ -147,7 +148,7 @@ export function playCard(snapshot: MatchSnapshot, card: Card): MatchSnapshot {
   return transition(matchMachine, snapshot, eventOf(card))[0];
 }
 
-function matchAfter(script: readonly Card[]): MatchSnapshot {
+export function matchAfter(script: readonly Card[]): MatchSnapshot {
   return script.reduce(playCard, matchStart);
 }
 

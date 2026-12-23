@@ -145,7 +145,7 @@
           "message": "feat: change one card and keep the others",
           "content": "In `domain/`, the board of technical.md §4: `Board`, the cards of the match and the cards to mend, built only from the existing checks, so that no rule is written twice; the reason `earlierBeatFirst`. In `application/` and `index.ts`: `startBoard`, `layCard`, `listLayable`, `viewBoard`, with exactly the signatures of technical.md §4. The terminal says nothing new, but its French reasons must stay exhaustive. No page change. REQ-61, REQ-62, REQ-63, REQ-65 (list), REQ-72 (engine); AC-54 to AC-59, AC-61 (list).",
           "verification": "`node scripts/harness/verify.mjs` is green, with a test that, on every script fulfilling « Premier soir », replaces each beat by each layable card and finds the same match as cards placed one by one with `placeCard`; `pnpm -s exec stryker run --force` stays above the break threshold and `board.ts` has no survivor left unexplained in the progress note",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M2.3",

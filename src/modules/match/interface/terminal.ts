@@ -81,6 +81,7 @@ const refusalText = {
   tensionBelow3: () => "Impossible : il faut au moins 3 de tension.",
   scriptEmpty: () => "Le script est vide.",
   beatsEmpty: ({ contract, script }: Draft) => `Il reste ${contract.beats - script.length} temps à remplir.`,
+  earlierBeatFirst: ({ script }: Draft) => `Le temps ${script.length + 1} vient d'abord.`,
 } satisfies Record<Reason, (refused: Card & Draft) => string>;
 const commandsText =
   "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », r (retirer la dernière carte) ou « r 4 » (retirer tout depuis le temps 4), lancer (revoir le match), a (aide), c (contrats), q (quitter).";
