@@ -21,12 +21,14 @@ type WrestlerView = {
   readonly stamina: number;
 };
 
-/** What the player sees while building. */
-export type DraftView = Readonly<Record<Wrestler, WrestlerView>> & {
+/** The match after a beat: both wrestlers, the tension and the fervour. */
+export type MatchView = Readonly<Record<Wrestler, WrestlerView>> & {
   readonly tension: number;
   readonly fervour: number;
-  readonly hand: Hand;
 };
+
+/** What the player sees while building. */
+export type DraftView = MatchView & { readonly hand: Hand };
 
 /** A card the game would accept now, with its copies left before it is placed and the view after. */
 export type PlayableCard = {
@@ -35,7 +37,7 @@ export type PlayableCard = {
   readonly view: DraftView;
 };
 
-/** Why a card, or taking one back, is refused; for REQ-05, the condition of the move that does not hold. */
+/** Why a card, taking one back or a run is refused; for REQ-05, the condition of the move that does not hold. */
 export type Reason =
   | "matchOver"
   | "everyBeatFilled"
@@ -47,7 +49,8 @@ export type Reason =
   | "opponentNotDazedOrDown"
   | "opponentNotDown"
   | "tensionBelow3"
-  | "scriptEmpty";
+  | "scriptEmpty"
+  | "beatsEmpty";
 
 export type Refusal = { readonly tag: "refused"; readonly reason: Reason };
 
@@ -68,13 +71,19 @@ export function takeBack(draft: Draft, toBeat = draft.script.length): Draft | Re
 }
 
 export function viewDraft(draft: Draft): DraftView {
-  const { value, context } = matchAfter(draft.script);
+  return {
+    ...viewMatch(draft.script),
+    hand: { hero: copiesLeft(draft, "hero"), villain: copiesLeft(draft, "villain") },
+  };
+}
+
+export function viewMatch(script: readonly Card[]): MatchView {
+  const { value, context } = matchAfter(script);
   return {
     hero: { condition: value.hero, stamina: context.stamina.hero },
     villain: { condition: value.villain, stamina: context.stamina.villain },
     tension: context.tension,
     fervour: context.fervour,
-    hand: { hero: copiesLeft(draft, "hero"), villain: copiesLeft(draft, "villain") },
   };
 }
 

@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   type Card,
   type Draft,
+  type MatchRun,
   listContracts,
   listPlayable,
   placeCard,
+  runMatch,
   startScript,
   takeBack,
   viewDraft,
@@ -279,5 +281,166 @@ describe("take back cards", () => {
 
   it.each([undefined, 1, 2])("REQ-43 AC-34 refuses to take back from an empty script, beat %s", (toBeat) => {
     expect(takeBack(aDraft("Le comeback"), toBeat)).toEqual({ tag: "refused", reason: "scriptEmpty" });
+  });
+});
+
+/** The AC-19 script of "Le comeback". */
+const perfectComeback = [
+  ...(["strike", "slam", "taunt"] as const).map(villain),
+  ...(["comeback", "finisher", "pin", "strike", "slam", "pin"] as const).map(hero),
+];
+
+/** The AC-09 script of "Premier soir": three count at beat 6 out of 7. */
+const earlyWin = (["strike", "finisher", "pin", "strike", "slam", "pin"] as const).map(hero);
+
+const standing = (stamina: number) => ({ condition: "standing", stamina });
+const dazed = (stamina: number) => ({ condition: "dazed", stamina });
+const down = (stamina: number) => ({ condition: "down", stamina });
+const defeated = { condition: "defeated", stamina: 0 };
+
+/** The run of a draft, which must be accepted. */
+function runOf(draft: Draft): MatchRun {
+  const run = runMatch(draft);
+  if (run.tag === "refused") throw new Error(run.reason);
+  return run;
+}
+
+describe("run the match", () => {
+  it.each([0, 3, 8])("REQ-12 AC-12 refuses the run after %s cards out of 9, the match not over", (placed) => {
+    const draft = aDraft("Le comeback", ...perfectComeback.slice(0, placed));
+    expect(runMatch(draft)).toEqual({ tag: "refused", reason: "beatsEmpty" });
+  });
+
+  it("REQ-31 AC-19 AC-23 plays one entry per beat, with the card, both wrestlers, the tension and the fervour", () => {
+    expect(runOf(aDraft("Le comeback", ...perfectComeback)).playByPlay).toEqual([
+      { card: villain("strike"), hero: dazed(5), villain: standing(6), tension: 1, fervour: 0 },
+      { card: villain("slam"), hero: down(3), villain: standing(6), tension: 2, fervour: 0 },
+      { card: villain("taunt"), hero: standing(3), villain: standing(6), tension: 4, fervour: 0 },
+      { card: hero("comeback"), hero: standing(3), villain: dazed(4), tension: 0, fervour: 8 },
+      { card: hero("finisher"), hero: standing(3), villain: down(1), tension: 0, fervour: 11 },
+      { card: hero("pin"), hero: standing(3), villain: standing(2), tension: 0, fervour: 15 },
+      { card: hero("strike"), hero: standing(3), villain: dazed(1), tension: 0, fervour: 16 },
+      { card: hero("slam"), hero: standing(3), villain: down(0), tension: 0, fervour: 18 },
+      { card: hero("pin"), hero: standing(3), villain: defeated, tension: 0, fervour: 22 },
+    ]);
+  });
+
+  it("REQ-31 tells a run from a refusal by its tag", () => {
+    expect(runMatch(aDraft("Le comeback", ...perfectComeback)).tag).toBe("run");
+  });
+
+  it("REQ-32 AC-24 plays the same match from the same script", () => {
+    const draft = aDraft("Le comeback", ...perfectComeback);
+    expect(runOf(draft)).toEqual(runOf(draft));
+  });
+
+  it("REQ-33 REQ-37 AC-19 declares the contract fulfilled and the match perfect at the maximum", () => {
+    expect(runOf(aDraft("Le comeback", ...perfectComeback)).outcome).toEqual({
+      tag: "fulfilled",
+      fervour: 22,
+      targetReached: true,
+      perfectMatch: true,
+    });
+  });
+
+  it("REQ-33 REQ-36 AC-20 declares the contract fulfilled without the target below it", () => {
+    const cards = [
+      ...(["strike", "slam", "taunt"] as const).map(villain),
+      ...(["strike", "finisher", "pin", "strike", "slam", "pin"] as const).map(hero),
+    ];
+    expect(runOf(aDraft("Le comeback", ...cards)).outcome).toEqual({
+      tag: "fulfilled",
+      fervour: 18,
+      targetReached: false,
+      perfectMatch: false,
+    });
+  });
+
+  it.each([
+    { moves: ["strike", "finisher", "pin", "strike", "slam", "pin"], fervour: 15, perfect: true },
+    { moves: ["strike", "slam", "pin", "strike", "finisher", "pin"], fervour: 14, perfect: false },
+    { moves: ["strike", "slam", "taunt", "strike", "finisher", "pin"], fervour: 13, perfect: false },
+  ] as const)(
+    "REQ-36 REQ-37 AC-27 reaches the target 13 with fervour $fervour, perfect: $perfect",
+    ({ moves, fervour, perfect }) => {
+      expect(runOf(aDraft("Premier soir", villain("strike"), ...moves.map(hero))).outcome).toEqual({
+        tag: "fulfilled",
+        fervour,
+        targetReached: true,
+        perfectMatch: perfect,
+      });
+    },
+  );
+
+  it("REQ-34 AC-25 plays a match that ends early, and fails it for the last beat", () => {
+    const run = runOf(aDraft("Premier soir", ...earlyWin));
+    expect(run.playByPlay).toHaveLength(6);
+    expect(run.outcome).toEqual({ tag: "failed", missing: [{ part: "endedEarly", beat: 6 }] });
+  });
+
+  it("REQ-34 AC-26 fails a match that did not end, and only for that", () => {
+    const cards = (["strike", "slam", "pin", "strike", "slam", "pin", "strike"] as const).map(hero);
+    expect(runOf(aDraft("Premier soir", ...cards)).outcome).toEqual({
+      tag: "failed",
+      missing: [{ part: "didNotEnd" }],
+    });
+  });
+
+  it("REQ-34 AC-39 fails a match won by the wrong wrestler at the last beat", () => {
+    const cards = [
+      ...(["strike", "taunt", "strike"] as const).map(villain),
+      ...(["strike", "slam", "taunt", "strike", "slam", "pin"] as const).map(hero),
+    ];
+    expect(runOf(aDraft("La loi du plus fort", ...cards)).outcome).toEqual({
+      tag: "failed",
+      missing: [{ part: "wrongWinner" }],
+    });
+  });
+
+  it("REQ-34 AC-40 gives both missing parts, the winner first", () => {
+    const cards = (["strike", "slam", "taunt", "strike", "slam", "pin"] as const).map(hero);
+    expect(runOf(aDraft("La loi du plus fort", villain("strike"), ...cards)).outcome).toEqual({
+      tag: "failed",
+      missing: [{ part: "wrongWinner" }, { part: "endedEarly", beat: 7 }],
+    });
+  });
+
+  it("REQ-34 does not blame the winner when the villain wins as required, but too early", () => {
+    const cards = (["strike", "finisher", "taunt", "strike", "slam", "pin"] as const).map(villain);
+    expect(runOf(aDraft("La loi du plus fort", ...cards)).outcome).toEqual({
+      tag: "failed",
+      missing: [{ part: "endedEarly", beat: 6 }],
+    });
+  });
+
+  it("REQ-57 AC-51 names the beat that raised the fervour the most, and by how much", () => {
+    expect(runOf(aDraft("Le comeback", ...perfectComeback)).strongestMoment).toEqual({ beat: 4, raise: 8 });
+  });
+
+  it("REQ-57 names the first beat when it is the strongest", () => {
+    const contract = { ...listContracts()[0]!, beats: 1 };
+    const placed = placeCard(startScript(contract), hero("strike"));
+    if (placed.tag === "refused") throw new Error(placed.reason);
+    expect(runOf(placed).strongestMoment).toEqual({ beat: 1, raise: 1 });
+  });
+
+  it("REQ-57 names the earliest beat when several raised the fervour as much", () => {
+    const raises = [hero("strike"), hero("taunt"), hero("strike"), hero("taunt")];
+    const cards = [villain("strike"), ...raises, villain("strike"), villain("taunt")];
+    expect(runOf(aDraft("Premier soir", ...cards)).strongestMoment).toEqual({ beat: 2, raise: 1 });
+  });
+
+  it("REQ-57 names no beat when none raised the fervour", () => {
+    const contract = { ...listContracts()[0]!, beats: 1 };
+    const placed = placeCard(startScript(contract), villain("strike"));
+    if (placed.tag === "refused") throw new Error(placed.reason);
+    expect(runOf(placed).strongestMoment).toBeUndefined();
+  });
+
+  it("REQ-38 AC-28 leaves the draft as it was, ready to be changed", () => {
+    const draft = aDraft("Premier soir", ...earlyWin);
+    runOf(draft);
+    expect(draft).toEqual(aDraft("Premier soir", ...earlyWin));
+    expect(takenBack(draft).script).toEqual(earlyWin.slice(0, 5));
   });
 });

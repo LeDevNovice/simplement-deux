@@ -73,6 +73,7 @@ const refusalText = {
   opponentNotDown: (card) => opponentMustBe(card, "au sol"),
   tensionBelow3: () => "Impossible : il faut au moins 3 de tension.",
   scriptEmpty: () => "Le script est vide.",
+  beatsEmpty: () => "Il reste des temps à remplir.",
 } satisfies Record<Reason, (card: Card) => string>;
 const commandsText =
   "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », r (retirer la dernière carte) ou « r 4 » (retirer tout depuis le temps 4), a (aide), c (contrats), q (quitter).";
