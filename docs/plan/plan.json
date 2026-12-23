@@ -180,7 +180,7 @@
           "message": "feat: judge the match on the page",
           "content": "The outcome by itself in the host's bubble, with every missing part and the strongest moment; the buttons `Défi suivant` and `Ranger les cartes` in the bubble. `Revoir le match` comes with M2.7. REQ-34, REQ-35, REQ-36, REQ-37, REQ-56, REQ-57, REQ-72; the outcomes of AC-54, AC-56 and AC-58 on the page. design.md › Web page › What the host says, Outcome. Cards left over always mean that the match ended early, so « Mais le match finit au temps n : la suite est en trop. » (M2.11) gives way to « Trop tôt… », never both: the test of AC-75 on the board of AC-58 changes with it.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with one test that builds the AC-20 script, lays H: comeback on beat 4 and reads « Match parfait, on ne fera jamais mieux ! » and « temps 4, comeback du héros, +8 »; and one that follows AC-58 and reads « Trop tôt : il fallait finir au temps 7, pas au temps 6. »",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M2.9",

@@ -34,7 +34,7 @@ test("REQ-48 REQ-53 REQ-67 AC-27 seven taps lay the seven cards at their beats",
   await expect(host).toHaveText("Un… deux… Simplement deux !");
   await tap(page, "Héros, frappe", "Héros, projection", "Héros, tombé");
 
-  await expect(host).toHaveText("Un… deux… trois ! C'est fini, le héros gagne !");
+  await expect(host).toHaveText(/^Un… deux… trois ! C'est fini, le héros gagne ! /);
   const laid = [
     "méchant, frappe",
     "héros, frappe",
@@ -228,11 +228,30 @@ test("REQ-61 REQ-70 AC-54 AC-63 H: comeback on beat 4 keeps the 8 other cards; u
   expect(await placeNames(page)).toEqual(before.with(3, "Temps 4 : héros, comeback"));
   await expect(track(page)).toHaveAccessibleName("Ferveur 22 : objectif 20, maximum 22");
   expect(await pawnPlace(page)).toBe(22);
+  await expect(page.getByRole("status")).toContainText("Match parfait, on ne fera jamais mieux !");
+  await expect(page.getByRole("status")).toContainText("temps 4, comeback du héros, +8");
 
   await page.getByRole("button", { name: "Annuler" }).click();
   expect(await placeNames(page)).toEqual(before);
   await expect(track(page)).toHaveAccessibleName("Ferveur 18 : objectif 20, maximum 22");
   expect(await pawnPlace(page)).toBe(18);
+});
+
+test("REQ-37 REQ-56 the perfect « Le comeback » offers the next challenge, which opens « La loi du plus fort »", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Le comeback" }).click();
+  await expect(page.getByRole("button", { name: "Défi suivant" })).toHaveCount(0);
+  await tap(page, ...ac20);
+  await tapBeat(page, 4);
+  await tap(page, "Héros, comeback");
+  await page.getByRole("button", { name: "Défi suivant" }).click();
+  await expect(page.getByRole("button", { name: "La loi du plus fort" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(board(page).getByRole("img")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Défi suivant" })).toHaveCount(0);
 });
 
 const ac27 = [
@@ -288,6 +307,9 @@ test("REQ-62 REQ-64 AC-55 AC-56 AC-75 the first card to mend is blocked and says
     "Temps 7 : héros, tombé",
   ]);
   await expect(track(page)).toHaveAccessibleName("Ferveur 8 : objectif 13, maximum 15");
+  await expect(page.getByRole("status")).toHaveText(
+    "Et le méchant frappe ! Le héros voit des étoiles. Ça gronde : tension 2 ! Aïe, personne n'a gagné. Le plus beau moment : temps 7, tombé du héros, +3.",
+  );
 });
 
 test("REQ-64 AC-57 AC-75 the finisher of beat 6 is blocked once none is left in hand", async ({ page }) => {
@@ -303,15 +325,19 @@ test("REQ-64 AC-57 AC-75 the finisher of beat 6 is blocked once none is left in 
   expect(await beatsOf(toMend(page, "en attente"))).toEqual(["Temps 7"]);
 });
 
-test("REQ-64 AC-58 AC-75 the card after the three count is left over", async ({ page }) => {
+test("REQ-64 REQ-72 AC-58 AC-75 the card after the three count is left over, and the outcome says it ended too early", async ({
+  page,
+}, testInfo) => {
   await tap(page, "Héros, frappe", "Héros, finisher", "Héros, tombé", "Héros, frappe");
   await tap(page, "Héros, projection", "Héros, provocation", "Méchant, frappe");
   await tapBeat(page, 6);
   await tap(page, "Héros, tombé");
 
   await expect(page.getByRole("status")).toHaveText(
-    "Un… deux… trois ! C'est fini, le héros gagne ! Mais le match finit au temps 6 : la suite est en trop.",
+    "Un… deux… trois ! C'est fini, le héros gagne ! Trop tôt : il fallait finir au temps 7, pas au temps 6. Le plus beau moment : temps 6, tombé du héros, +4.",
   );
+  await expect(page.getByRole("button", { name: "Défi suivant" })).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("ac-58.png") });
   expect(await beatsOf(toMend(page, "en trop"))).toEqual(["Temps 7"]);
   await expect(toMend(page, "en trop")).toContainText("En trop");
   await expect(board(page).getByRole("img", { name: / ; (bloquée|en attente)$/ })).toHaveCount(0);

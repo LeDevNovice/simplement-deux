@@ -3,9 +3,12 @@ import {
   type Card,
   type Contract,
   type DraftView,
+  type MatchRun,
   type Refusal,
   layCard,
+  listContracts,
   listLayable,
+  runMatch,
   startBoard,
   takeBack,
   viewBoard,
@@ -79,6 +82,21 @@ function choose(table: TableState, beat: number): TableState {
 /** Whether no card fits the chosen beat while the match is not written (REQ-55). */
 export const isStuck = (table: TableState): boolean =>
   viewBoard(table.board).nextBeat !== undefined && listLayable(table.board, beatToLay(table)).length === 0;
+
+/** The match played again once the card just laid ends it or fills the last beat (REQ-56, REQ-72); none otherwise. */
+export function judgedRun({ board, said }: TableState): MatchRun | undefined {
+  if (said.tag !== "laid") return undefined;
+  const run = runMatch(board.draft);
+  return run.tag === "run" ? run : undefined;
+}
+
+/** The contract after a fulfilled one, for `Défi suivant`; none after the last (design.md › What the host says). */
+export function nextContract(table: TableState): Contract | undefined {
+  if (judgedRun(table)?.outcome.tag !== "fulfilled") return undefined;
+  const contracts = listContracts();
+  const { name } = table.board.draft.contract;
+  return contracts[contracts.findIndex((contract) => contract.name === name) + 1];
+}
 
 /** Whether a tap would lay the card (REQ-65). */
 export function isRaised(table: TableState, card: Card): boolean {

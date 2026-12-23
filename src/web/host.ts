@@ -1,13 +1,15 @@
 import {
   type Board,
   type Card,
+  type Contract,
+  type Outcome,
   type Reason,
   type Refusal,
   type Wrestler,
   viewBoard,
 } from "../modules/match/index.ts";
-import { isSameCard, isStuck, type TableState } from "./table-state.ts";
-import { cardText, contractText, moveText, theCardText, wrestlerText } from "./text.ts";
+import { isSameCard, isStuck, judgedRun, type TableState } from "./table-state.ts";
+import { cardText, contractText, moveText, ofText, theCardText, wrestlerText } from "./text.ts";
 
 /** What the host says of the last thing the player did (design.md › What the host says). */
 export function hostText(table: TableState): string {
@@ -68,16 +70,15 @@ function laidText(board: Board, beat: number): string {
   return view.tension > tensionBefore ? `${ringText()} Ça gronde : tension ${view.tension} !` : ringText();
 }
 
-/** Why the first card to mend is refused, or that the match is already over (REQ-64); nothing when none is to mend. */
+/** Why the first card to mend is refused (REQ-64); nothing when none is to mend, or when the match is already over: the
+ * outcome says it then (REQ-72). */
 function mendText(board: Board): string {
   const {
     beats,
     toMend: [blocked],
     mendReason,
   } = viewBoard(board);
-  if (blocked === undefined || mendReason === undefined) return "";
-  if (mendReason === "matchOver")
-    return ` Mais le match finit au temps ${beats.length} : la suite est en trop.`;
+  if (blocked === undefined || mendReason === undefined || mendReason === "matchOver") return "";
   const why = whyText[mendReason];
   if (why === undefined) throw new Error(`no card to mend is refused for ${mendReason}`);
   return ` Mais au temps ${beats.length + 1}, ${theCardText[blocked.move]} ne passe plus : ${why(blocked)}.`;
@@ -129,3 +130,40 @@ const opponentMustBe = ({ wrestler }: Card, condition: string): string =>
   `Impossible : ${wrestlerText[opponentOf(wrestler)].toLowerCase()} doit être ${condition}.`;
 
 export const opponentOf = (wrestler: Wrestler): Wrestler => (wrestler === "hero" ? "villain" : "hero");
+
+/** The verdict, then the strongest moment, once the card just laid ends the match or fills the last beat (REQ-56, REQ-57,
+ * REQ-72); nothing otherwise. */
+export function outcomeText(table: TableState): string[] {
+  const run = judgedRun(table);
+  if (run === undefined) return [];
+  const { outcome, playByPlay, strongestMoment } = run;
+  const strongest = strongestMoment && playByPlay[strongestMoment.beat - 1];
+  return [
+    ...verdictText(table.board.draft.contract, outcome),
+    ...(strongestMoment && strongest
+      ? [
+          `Le plus beau moment : temps ${strongestMoment.beat}, ${moveText[strongest.card.move]} ${ofText[strongest.card.wrestler]}, +${strongestMoment.raise}.`,
+        ]
+      : []),
+  ];
+}
+
+/** One sentence, or one per missing part (design.md › What the host says, Outcome). */
+function verdictText(contract: Contract, outcome: Outcome): string[] {
+  const { winner, beats, target, maximum } = contract;
+  if (outcome.tag === "failed")
+    return outcome.missing.map((missing) => {
+      switch (missing.part) {
+        case "wrongWinner":
+          return `Aïe, c'est ${wrestlerText[winner].toLowerCase()} qui devait gagner.`;
+        case "endedEarly":
+          return `Trop tôt : il fallait finir au temps ${beats}, pas au temps ${missing.beat}.`;
+        case "didNotEnd":
+          return "Aïe, personne n'a gagné.";
+      }
+    });
+  const { fervour, targetReached, perfectMatch } = outcome;
+  if (perfectMatch) return ["Match parfait, on ne fera jamais mieux !"];
+  if (targetReached) return [`${fervour} de ferveur, objectif atteint ! Le maximum est ${maximum}.`];
+  return [`Contrat rempli avec ${fervour}, mais la salle en voulait ${target}. Change une carte !`];
+}

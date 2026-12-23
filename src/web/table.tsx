@@ -10,8 +10,8 @@ import {
 import hostArt from "./art/host.svg";
 import { CardFace } from "./card.tsx";
 import { Hand } from "./hand.tsx";
-import { hostText, opponentOf } from "./host.ts";
-import { reduceTable, startTable, type TableState } from "./table-state.ts";
+import { hostText, opponentOf, outcomeText } from "./host.ts";
+import { nextContract, reduceTable, startTable, type TableState } from "./table-state.ts";
 import { contractText, moveText, nameText, wrestlerText } from "./text.ts";
 
 /** The table behind the lid: the contracts and `Annuler`, the goal, the track, the board, the host and the hand (REQ-60). */
@@ -21,6 +21,7 @@ export function Table({ firstContract }: { readonly firstContract: Contract }) {
   const { name, winner, beats, target } = contract;
   const view = viewBoard(table.board);
   const { fervour, tension } = view.beats.at(-1)?.view ?? { fervour: 0, tension: 0 };
+  const next = nextContract(table);
   return (
     <main className="table">
       <div className="top">
@@ -55,7 +56,17 @@ export function Table({ firstContract }: { readonly firstContract: Contract }) {
       <div className="host">
         <img src={hostArt} alt="Le présentateur" />
         <div className="bubble">
-          <p role="status">{hostText(table)}</p>
+          <p role="status">
+            {hostText(table)}
+            {outcomeText(table).map((sentence) => (
+              <span key={sentence} className="outcome">{` ${sentence}`}</span>
+            ))}
+          </p>
+          {next !== undefined && (
+            <button type="button" className="main" onClick={() => dispatch({ type: "pick", contract: next })}>
+              Défi suivant
+            </button>
+          )}
           <button type="button" className="tool" onClick={() => dispatch({ type: "clear" })}>
             Ranger les cartes
           </button>

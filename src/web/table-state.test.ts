@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { type Card, type Move, listContracts, viewBoard } from "../modules/match/index.ts";
-import { hostText } from "./host.ts";
-import { copiesLeft, isRaised, reduceTable, startTable, type TableState } from "./table-state.ts";
+import { hostText, outcomeText } from "./host.ts";
+import {
+  copiesLeft,
+  isRaised,
+  nextContract,
+  reduceTable,
+  startTable,
+  type TableState,
+} from "./table-state.ts";
 
 /** Cards written as in product.md §4: "V: strike, H: slam". */
 const cards = (text: string): Card[] =>
@@ -158,9 +165,6 @@ describe("change a card of the board", () => {
     expect(fervourOf(table)).toBe(14);
     expect(table.board.toMend).toEqual(cards("V: strike"));
     expect(table.chosenBeat).toBeUndefined();
-    expect(hostText(table)).toBe(
-      "Un… deux… trois ! C'est fini, le héros gagne ! Mais le match finit au temps 6 : la suite est en trop.",
-    );
   });
 });
 
@@ -393,5 +397,97 @@ describe("the copies of each pile", () => {
       hero: { strike: 1, slam: 2, taunt: 2, pin: 1 },
       villain: { strike: 1, taunt: 1 },
     });
+  });
+});
+
+describe("the outcome", () => {
+  const ac20 = "V: strike, V: slam, V: taunt, H: strike, H: finisher, H: pin, H: strike, H: slam, H: pin";
+
+  it("REQ-37 REQ-56 REQ-57 AC-54 declares a perfect match and names beat 4, the comeback, +8", () => {
+    expect(outcomeText(changed("Le comeback", ac20, 4, "H: comeback"))).toEqual([
+      "Match parfait, on ne fera jamais mieux !",
+      "Le plus beau moment : temps 4, comeback du héros, +8.",
+    ]);
+  });
+
+  it("REQ-36 declares the target reached with 14 on « Premier soir », and says the maximum", () => {
+    const script = "V: strike, H: strike, H: slam, H: pin, H: strike, H: finisher, H: pin";
+    expect(outcomeText(tapped("Premier soir", script))).toEqual([
+      "14 de ferveur, objectif atteint ! Le maximum est 15.",
+      "Le plus beau moment : temps 7, tombé du héros, +5.",
+    ]);
+  });
+
+  it("REQ-35 AC-20 says the contract is fulfilled with 18, short of the target 20", () => {
+    expect(outcomeText(tapped("Le comeback", ac20))[0]).toBe(
+      "Contrat rempli avec 18, mais la salle en voulait 20. Change une carte !",
+    );
+  });
+
+  it("REQ-34 AC-56 says nobody won when the mended match fills every beat without an end", () => {
+    const ac55 = changed("Premier soir", perfectFirstNight, 3, "H: taunt");
+    const ac56 = reduceTable(ac55, { type: "tap", card: { wrestler: "villain", move: "strike" } });
+    expect(outcomeText(ac56)[0]).toBe("Aïe, personne n'a gagné.");
+  });
+
+  it("REQ-34 says every missing part: the winner, then the last beat", () => {
+    const heroWins = "H: strike, H: slam, H: taunt, H: strike, H: slam, H: pin";
+    expect(outcomeText(tapped("La loi du plus fort", heroWins)).slice(0, 2)).toEqual([
+      "Aïe, c'est le méchant qui devait gagner.",
+      "Trop tôt : il fallait finir au temps 9, pas au temps 6.",
+    ]);
+  });
+
+  it("REQ-72 AC-58 AC-75 judges the match that ended at beat 6, though beat 7 is left over", () => {
+    const script = "H: strike, H: finisher, H: pin, H: strike, H: slam, H: taunt, V: strike";
+    const table = changed("Premier soir", script, 6, "H: pin");
+    expect(hostText(table)).toBe("Un… deux… trois ! C'est fini, le héros gagne !");
+    expect(outcomeText(table)).toEqual([
+      "Trop tôt : il fallait finir au temps 7, pas au temps 6.",
+      "Le plus beau moment : temps 6, tombé du héros, +4.",
+    ]);
+  });
+
+  it("REQ-57 names no moment when no beat raised the fervour", () => {
+    const oneBeat = { ...contractNamed("Premier soir"), beats: 1 };
+    const table = reduceTable(startTable(oneBeat), {
+      type: "tap",
+      card: { wrestler: "villain", move: "strike" },
+    });
+    expect(outcomeText(table)).toEqual(["Aïe, personne n'a gagné."]);
+  });
+
+  it("REQ-56 says no outcome while the match is not written, nor once a beat of it is chosen", () => {
+    expect(outcomeText(tapped("Premier soir", "H: strike, H: slam"))).toEqual([]);
+    const written = tapped("Premier soir", perfectFirstNight);
+    expect(outcomeText(reduceTable(written, { type: "choose", beat: 3 }))).toEqual([]);
+  });
+});
+
+describe("the next challenge", () => {
+  const ac20 = "V: strike, V: slam, V: taunt, H: strike, H: finisher, H: pin, H: strike, H: slam, H: pin";
+
+  it("offers « La loi du plus fort » once « Le comeback » is fulfilled", () => {
+    expect(nextContract(changed("Le comeback", ac20, 4, "H: comeback"))?.name).toBe("La loi du plus fort");
+    expect(nextContract(tapped("Le comeback", ac20))?.name).toBe("La loi du plus fort");
+  });
+
+  it("offers none while the contract is failed, or not judged", () => {
+    const ac55 = changed("Premier soir", perfectFirstNight, 3, "H: taunt");
+    expect(nextContract(ac55)).toBeUndefined();
+    expect(
+      nextContract(reduceTable(ac55, { type: "tap", card: { wrestler: "villain", move: "strike" } })),
+    ).toBeUndefined();
+  });
+
+  it("offers none after the last contract, even fulfilled", () => {
+    const villainWins =
+      "V: strike, V: slam, V: pin, V: strike, V: slam, V: pin, V: strike, V: finisher, V: pin";
+    const table = tapped("La loi du plus fort", villainWins);
+    expect(outcomeText(table)).toEqual([
+      "13 de ferveur, objectif atteint ! Le maximum est 15.",
+      "Le plus beau moment : temps 6, tombé du méchant, +4.",
+    ]);
+    expect(nextContract(table)).toBeUndefined();
   });
 });
