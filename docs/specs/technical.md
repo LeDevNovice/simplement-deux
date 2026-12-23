@@ -113,7 +113,7 @@ in their own region, and a test per scoring rule proves each one moves the fervo
   there is none; `nextBeat` is the first beat empty or to mend, absent when there is none or the match is over. A copy is counted from
   the cards before the beat only: laying one that a later card also needs sends that later card to mend. The page calls
   `runMatch(board.draft)` for the outcome.
-- **Record** (page only): the best fervour per contract name, as JSON under the key `simplement-deux.records.1`. Read as `unknown`, checked, and
+- **Record** (page only): the best fervour per contract name, as JSON under the key `simplement-deux.records.v1`. Read as `unknown`, checked, and
   ignored if it does not fit.
 - Versioning: none in milestone 1, since nothing is stored or shared. A rules version is added with
   saved progress and shared links (source: 03-pitch.md §Contraintes, milestone 3).
