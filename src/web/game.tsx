@@ -4,12 +4,12 @@ import { type Contract, listContracts } from "../modules/match/index.ts";
 import { Box } from "./box.tsx";
 import { Table } from "./table.tsx";
 
-/** The closed box, then the table with the picked contract; the first one as the box opens. */
+/** The closed box, then the table with the first contract picked. */
 export function Game() {
-  const [contract, setContract] = useState<Contract>();
-  return contract === undefined ? (
-    <Box onOpen={() => setContract(listContracts()[0])} />
+  const [firstContract, setFirstContract] = useState<Contract>();
+  return firstContract === undefined ? (
+    <Box onOpen={() => setFirstContract(listContracts()[0])} />
   ) : (
-    <Table contract={contract} onPick={setContract} />
+    <Table firstContract={firstContract} />
   );
 }

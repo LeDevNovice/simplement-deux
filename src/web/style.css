@@ -4,6 +4,7 @@
   --dark-felt: #195747;
   --paper: #fff8e8;
   --ink: #2a1a1f;
+  --hero: #1f6fb8;
   --villain: #cf3b34;
   --yellow: #ffc53d;
   --wood: #e9b872;
@@ -188,6 +189,99 @@ small {
     sans-serif;
 }
 
+.board li[aria-current] {
+  outline: 4px solid #fff;
+}
+
+.board li:has(.card) {
+  place-content: stretch;
+  background: none;
+  box-shadow: none;
+}
+
+.card {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--villain);
+  color: #fff;
+  font:
+    800 16px/1.5 Grandstander,
+    sans-serif;
+  text-align: center;
+}
+
+.card.hero {
+  background: var(--hero);
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.board [role="img"] {
+  min-height: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgb(0 0 0 / 30%);
+  rotate: -1deg;
+}
+
+.board li:nth-child(even) [role="img"] {
+  rotate: 1deg;
+}
+
+.hand,
+.hand div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 24px;
+}
+
+.hand div {
+  gap: 8px;
+}
+
+.hand button {
+  width: 104px;
+  height: 146px;
+  padding: 0;
+  border-radius: 12px;
+  background: none;
+  /* The copies under the first one: a thicker pile. */
+  box-shadow: calc(var(--under) * 2px) calc(var(--under) * -2px) 0 #f3cfc4;
+}
+
+.hand .raised {
+  translate: 0 -6px;
+}
+
+/* Only the picture and the colour go dark: the name stays easy to read. */
+.hand .dimmed {
+  box-shadow: calc(var(--under) * 2px) calc(var(--under) * -2px) 0 #8d948a;
+}
+
+.dimmed img {
+  filter: brightness(0.5) saturate(0.6);
+}
+
+.dimmed .card {
+  background: color-mix(in srgb, var(--villain), #000 45%);
+}
+
+.dimmed .card.hero {
+  background: color-mix(in srgb, var(--hero), #000 45%);
+}
+
+.hand .used-up {
+  border: 3px dashed #3f8f9c;
+  box-shadow: none;
+}
+
 .host {
   display: grid;
   grid-template-columns: 84px 1fr;
@@ -231,11 +325,26 @@ small {
   }
 
   .host {
-    grid-template-columns: 52px 1fr;
-    gap: 10px;
+    grid-template-columns: 40px 1fr;
+    gap: 6px;
   }
 
   .host p {
-    font-size: 16px;
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .card {
+    font-size: 13px;
+    letter-spacing: -0.4px;
+  }
+
+  .hand div {
+    gap: 6px;
+  }
+
+  .hand button {
+    width: 66px;
+    height: 92px;
   }
 }

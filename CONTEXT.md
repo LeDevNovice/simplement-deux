@@ -57,6 +57,8 @@ docs/cadrage/03-pitch.md, unless marked).
 | Exemple commenté | `example` | A match with its own contract, told beat by beat, absent from the list |
 | Moment le plus fort | `strongestMoment` | The beat that raised the fervour the most |
 | Plateau | `Board` | On the page: the match, then the cards to mend |
+| Temps choisi | `chosenBeat` | On the page: where a tapped card is laid |
+| Carte relevée | `raised` | On the page: a card of the hand that can be laid at the chosen beat |
 | Poser une carte | `layCard` | On any beat up to the first one empty or to mend |
 | Carte de travers, à revoir | `toMend` | A kept card that no longer follows |
 | Record | `record` | Best fervour of a fulfilled contract, on this device |

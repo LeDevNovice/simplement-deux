@@ -1,6 +1,26 @@
-import type { Wrestler } from "../modules/match/index.ts";
+import type { Move, Wrestler } from "../modules/match/index.ts";
 
 export const wrestlerText: Record<Wrestler, string> = { hero: "Le héros", villain: "Le méchant" };
+export const nameText: Record<Wrestler, string> = { hero: "Héros", villain: "Méchant" };
+
+export const moveText: Record<Move, string> = {
+  strike: "frappe",
+  slam: "projection",
+  taunt: "provocation",
+  finisher: "finisher",
+  comeback: "comeback",
+  pin: "tombé",
+};
+
+/** The name printed on a card (design.md › Card on the board). */
+export const cardText: Record<Move, string> = {
+  strike: "Frappe",
+  slam: "Projection",
+  taunt: "Provoc'",
+  finisher: "Finisher",
+  comeback: "Comeback",
+  pin: "Tombé",
+};
 
 /** The level and the hint of each contract, by name (design.md › Screens, Hints). */
 export const contractText: Readonly<Record<string, { readonly level: string; readonly hint: string }>> = {

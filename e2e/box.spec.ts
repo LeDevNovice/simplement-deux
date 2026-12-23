@@ -16,7 +16,7 @@ test("REQ-60 the opened box shows the three contracts, « Premier soir » picked
   await page.goto("./");
   await openBox(page);
 
-  await expect(page.getByRole("button")).toHaveText([
+  await expect(page.getByRole("navigation", { name: "Contrats" }).getByRole("button")).toHaveText([
     /^Premier soir/,
     /^Le comeback/,
     /^La loi du plus fort/,

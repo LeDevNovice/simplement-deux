@@ -152,7 +152,7 @@
           "message": "feat: play cards from the hand to the board",
           "content": "The hand and the cards of the board with the illustrations of `src/web/art/`; the chosen beat; the raised and the dimmed cards; a tap lays the card or says why not; the host's sentence for each move (design.md › What the host says). The state of the table is a pure reducer in `src/web/`, tested with Vitest. Laying on an earlier beat, askew cards and the outcome come with M2.5. REQ-48, REQ-53, REQ-59, REQ-65, REQ-66, REQ-67 (chosen by the game); AC-52, AC-60.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with a test that taps the seven cards of AC-27 and finds them at their beats, and reads « Un… deux… Simplement deux ! » after the fourth; a test of AC-60; the progress note holds a screenshot path for each size, compared with maquette-2-plateau.png",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M2.4",
