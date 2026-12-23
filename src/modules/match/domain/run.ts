@@ -1,5 +1,14 @@
 import type { Contract, Wrestler } from "./contract.ts";
-import { type Card, type Draft, type MatchView, type Refusal, viewMatch } from "./draft.ts";
+import {
+  type Card,
+  type Draft,
+  type MatchView,
+  matchStart,
+  playCard,
+  type Refusal,
+  viewMatch,
+  viewSnapshot,
+} from "./draft.ts";
 
 /** One beat of the play-by-play: the card played, and the match after it. */
 export type PlayedBeat = MatchView & { readonly card: Card };
@@ -35,12 +44,11 @@ export function runMatch({ contract, script }: Draft): MatchRun | Refusal {
   const end = viewMatch(script);
   const winner = winnerOf(end);
   if (winner === undefined && script.length < contract.beats) return { tag: "refused", reason: "beatsEmpty" };
-  const playByPlay = script.map((card, index) => ({ card, ...viewMatch(script.slice(0, index + 1)) }));
-  const missing = missingParts(contract, winner, script.length);
+  const playByPlay = playEachBeat(script);
   return {
     tag: "run",
     playByPlay,
-    outcome: judge(contract, missing, end.fervour),
+    outcome: judge(contract, end, script.length),
     strongestMoment: strongestMomentOf(playByPlay),
   };
 }
@@ -54,7 +62,19 @@ function missingParts(contract: Contract, winner: Wrestler | undefined, lastBeat
   ];
 }
 
-function judge({ target, maximum }: Contract, missing: readonly MissingPart[], fervour: number): Outcome {
+function playEachBeat(script: readonly Card[]): readonly PlayedBeat[] {
+  let snapshot = matchStart;
+  return script.map((card) => {
+    snapshot = playCard(snapshot, card);
+    return { card, ...viewSnapshot(snapshot) };
+  });
+}
+
+/** The outcome of a match that stops at `lastBeat`, seen after it. */
+export function judge(contract: Contract, end: MatchView, lastBeat: number): Outcome {
+  const { target, maximum } = contract;
+  const { fervour } = end;
+  const missing = missingParts(contract, winnerOf(end), lastBeat);
   if (missing.length > 0) return { tag: "failed", missing };
   return {
     tag: "fulfilled",

@@ -12,7 +12,8 @@ export type Draft = {
   readonly script: readonly Card[];
 };
 
-type MatchSnapshot = SnapshotFrom<typeof matchMachine>;
+/** The state of the match machine between two beats; it stays inside `domain/`. */
+export type MatchSnapshot = SnapshotFrom<typeof matchMachine>;
 
 type Condition = MatchSnapshot["value"][Wrestler];
 
@@ -59,7 +60,7 @@ export function startScript(contract: Contract): Draft {
 }
 
 export function placeCard(draft: Draft, card: Card): Draft | Refusal {
-  const reason = refusalReason(draft, card);
+  const reason = refusalReason(draft, matchAfter(draft.script), card);
   if (reason !== undefined) return { tag: "refused", reason };
   return { ...draft, script: [...draft.script, card] };
 }
@@ -78,7 +79,10 @@ export function viewDraft(draft: Draft): DraftView {
 }
 
 export function viewMatch(script: readonly Card[]): MatchView {
-  const { value, context } = matchAfter(script);
+  return viewSnapshot(matchAfter(script));
+}
+
+export function viewSnapshot({ value, context }: MatchSnapshot): MatchView {
   return {
     hero: { condition: value.hero, stamina: context.stamina.hero },
     villain: { condition: value.villain, stamina: context.stamina.villain },
@@ -87,20 +91,22 @@ export function viewMatch(script: readonly Card[]): MatchView {
   };
 }
 
-/** The order of the list of playable cards (technical.md §4). */
 const wrestlers: readonly Wrestler[] = ["villain", "hero"];
 const moves: readonly Move[] = ["strike", "slam", "taunt", "finisher", "comeback", "pin"];
+
+/** Every card there is, in the order of the list of playable cards (technical.md §4). */
+export const everyCard: readonly Card[] = wrestlers.flatMap((wrestler) =>
+  moves.map((move) => ({ wrestler, move })),
+);
 
 /** Every card `placeCard` would accept, and no other. */
 export function listPlayable(draft: Draft): readonly PlayableCard[] {
   const { hand } = viewDraft(draft);
-  return wrestlers.flatMap((wrestler) =>
-    moves.flatMap((move) => {
-      const placed = placeCard(draft, { wrestler, move });
-      if (placed.tag === "refused") return [];
-      return [{ card: { wrestler, move }, copiesLeft: hand[wrestler][move] ?? 0, view: viewDraft(placed) }];
-    }),
-  );
+  return everyCard.flatMap((card) => {
+    const placed = placeCard(draft, card);
+    if (placed.tag === "refused") return [];
+    return [{ card, copiesLeft: hand[card.wrestler][card.move] ?? 0, view: viewDraft(placed) }];
+  });
 }
 
 /** The condition each move needs the opponent in (product.md §2.3), and the reason given otherwise. */
@@ -116,9 +122,12 @@ const opponentNeeded: Record<
   pin: { conditions: ["down"], otherwise: "opponentNotDown" },
 };
 
-/** The first rule broken, in the order of REQ-42. */
-function refusalReason(draft: Draft, { wrestler, move }: Card): Reason | undefined {
-  const { value, context } = matchAfter(draft.script);
+/** The first rule broken, in the order of REQ-42; the snapshot is the match after the draft's script. */
+export function refusalReason(
+  draft: Draft,
+  { value, context }: MatchSnapshot,
+  { wrestler, move }: Card,
+): Reason | undefined {
   const opponent = value[opponentOf(wrestler)];
   if (value.hero === "defeated" || value.villain === "defeated") return "matchOver";
   if (draft.script.length === draft.contract.beats) return "everyBeatFilled";
@@ -131,11 +140,15 @@ function refusalReason(draft: Draft, { wrestler, move }: Card): Reason | undefin
   return undefined;
 }
 
+/** The match before its first beat. */
+export const matchStart: MatchSnapshot = initialTransition(matchMachine)[0];
+
+export function playCard(snapshot: MatchSnapshot, card: Card): MatchSnapshot {
+  return transition(matchMachine, snapshot, eventOf(card))[0];
+}
+
 function matchAfter(script: readonly Card[]): MatchSnapshot {
-  return script.reduce(
-    (snapshot, card) => transition(matchMachine, snapshot, eventOf(card))[0],
-    initialTransition(matchMachine)[0],
-  );
+  return script.reduce(playCard, matchStart);
 }
 
 /** No hand holds a villain's comeback, so none is ever placed: every card of a script is a match event. */
