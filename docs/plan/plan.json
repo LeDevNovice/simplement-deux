@@ -164,7 +164,7 @@
         {
           "id": "M2.5",
           "message": "feat: judge the match and mend it",
-          "content": "The outcome by itself, with every missing part and the strongest moment; tap a beat to change its card; cards to mend askew with their first beat named; undo; clear; next contract. REQ-34, REQ-35, REQ-36, REQ-37, REQ-55, REQ-56, REQ-57, REQ-61, REQ-64, REQ-67, REQ-70, REQ-71, REQ-72; AC-54 to AC-58 on the page, AC-61, AC-63.",
+          "content": "The outcome by itself, with every missing part and the strongest moment; tap a beat to change its card; cards to mend askew with their first beat named; undo; clear; next contract. REQ-34, REQ-35, REQ-36, REQ-37, REQ-55, REQ-56, REQ-57, REQ-61, REQ-64, REQ-67, REQ-70, REQ-71, REQ-72; AC-54 to AC-58 on the page, AC-61, AC-63. On the page, the refusals of REQ-09 and REQ-10 read « Le match est écrit. Touche une carte du plateau pour la changer. » (design.md › What the host says), in place of the terminal's copy.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with one test that builds the AC-20 script, lays H: comeback on beat 4 and reads « Match parfait, on ne fera jamais mieux ! », undoes and reads 18; and one that follows AC-55 then AC-56, compared with maquette-3-a-revoir.png in the progress note",
           "status": "todo"
         },

@@ -252,6 +252,7 @@ One or two short sentences. {W} is the wrestler who acts, {O} the opponent.
 | A beat with a card is chosen | Temps {n} : quelle carte à la place de « {card} » ? La suite reste sur le plateau. |
 | Nothing can be played here (REQ-55) | Aucune carte ne passe ici. Change un temps plus tôt. |
 | A card on a later beat (REQ-63) | Le temps {n} vient d'abord. |
+| Match over, or every beat filled (REQ-09, REQ-10) | Le match est écrit. Touche une carte du plateau pour la changer. |
 | Any other refusal | The copy of Refusals above |
 
 Outcome, after the last sentence, then the strongest moment (`Le plus beau moment : temps 4, comeback du héros, +8.`):
