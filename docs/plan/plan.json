@@ -78,17 +78,31 @@
           "status": "done"
         },
         {
+          "id": "M1.11",
+          "message": "feat: explain the goal and the effect of each card",
+          "content": "The terminal becomes understandable without help (trial of 2026-12-23). `listPlayable` and the fervour in `DraftView`, in the public interface (technical.md §4); contract 3 renamed « La loi du plus fort ». Terminal: the introduction, the list, the hints, the ring and the numbered choices with their effects (design.md › Introduction, Screens, Hints), a card placed by its number, short commands `a`, `c`, `q`; `0` comes with M1.12, so the list does not offer it yet. These replace the hidden fervour, the hands shown after each card and the sentences shown when a contract is picked: REQ-44, REQ-45 and REQ-46 changed, so their existing tests are rewritten to the new rule, keeping their ids, never deleted. REQ-01 (name), REQ-44, REQ-45, REQ-46, REQ-47, REQ-49, REQ-50, REQ-51, REQ-52, REQ-55; AC-01, AC-36, AC-37, AC-42 to AC-47.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '1\\n1\\n9\\nquitter\\n' | pnpm -s play` prints « TON BUT », « Conseil : Le finisher et le faux tombé font hurler la salle. », « TEMPS 1 SUR 7 », then « FERVEUR  0  (objectif 13) », « TEMPS 2 SUR 7 », « 1. méchant : provocation → le héros se relève, tension +2 [reste 1] », « 2. héros : frappe → le méchant sonné, souffle −1, ferveur +1 [reste 3] » and « Tape un numéro de la liste. »",
+          "status": "todo"
+        },
+        {
+          "id": "M1.12",
+          "message": "feat: comment each card and play an example",
+          "content": "The commentator's sentence after each card, saying what the crowd does and why (design.md › Commentary), worded from the view before and after, without repeating a rule; « SIMPLEMENT DEUX ! » at a near fall. The commented example offered as `0` in the list (design.md › Example), told with the same sentences and played through the public interface. REQ-48 (card placed), REQ-53, REQ-54; AC-48, AC-49.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `printf '0\\n1\\nm frappe\\nquitter\\n' | pnpm -s play` prints the 8 beats of the example, « SIMPLEMENT DEUX ! » once, « Résultat : le héros gagne au temps 8, ferveur 18. À toi ! », then « Le méchant frappe ! Le héros est sonné. Le public gronde : tension 1. »",
+          "status": "todo"
+        },
+        {
           "id": "M1.6",
           "message": "feat: take back cards in the terminal",
-          "content": "`takeBack` in the public interface (technical.md §4): without a beat, the last card; with a beat, every card from it; script, hand and match state restored as they were before that beat; refused on an empty script. Terminal command `retirer [n]` and the view after a card taken back (design.md › Screens), the refusal copy « Le script est vide. ». REQ-11, REQ-43, REQ-44 (after a take-back); AC-11, AC-34, AC-35.",
-          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '2\\nm frappe\\nm projection\\nretirer\\nretirer 1\\nretirer\\nquitter\\n' | pnpm -s play` prints, after the first `retirer`, « Héros sonné (souffle 5) | Méchant debout (souffle 6) | Tension 1 » and a villain line with « projection 2 »; after `retirer 1`, « Script vide — 9 temps à remplir »; after the last `retirer`, « Le script est vide. »",
+          "content": "`takeBack` in the public interface (technical.md §4): without a beat, the last card; with a beat, every card from it; script, hand and match state restored as they were before that beat; refused on an empty script. Terminal command `retirer [n]`, or `r [n]`, and the view after a card taken back (design.md › Screens), the refusal copy « Le script est vide. ». REQ-11, REQ-43, REQ-44 (after a take-back); AC-11, AC-34, AC-35.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '2\\nm frappe\\nm projection\\nretirer\\nr 1\\nr\\nquitter\\n' | pnpm -s play` shows, after `retirer`, the hero « souffle 5 », « sonné », the tension at 1 and the choice « méchant : projection » with « [reste 2] »; after `r 1`, « TEMPS 1 SUR 9 »; after the last `r`, « Le script est vide. »",
           "status": "todo"
         },
         {
           "id": "M1.7",
           "message": "feat: run the match and show the outcome",
-          "content": "`runMatch` in the public interface: the run refused while beats are empty and the match not over, the play-by-play of one entry per beat, the outcome of product.md §2.6 with every missing part, the script kept after the run. Terminal: `lancer`, one line per beat, « Simplement deux ! » at each near fall, the three count and the outcome copy of design.md › Run and › Outcome. REQ-12, REQ-31, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-48; AC-12, AC-19, AC-20, AC-23 to AC-28, AC-39, AC-40, AC-41.",
-          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '1\\nm frappe\\nh frappe\\nh finisher\\nh tombé\\nh frappe\\nh projection\\nh tombé\\nlancer\\nquitter\\n' | pnpm -s play` prints 7 beat lines, « Un… deux… Simplement deux ! » once, « Un… deux… trois ! Le héros gagne. » and « Match parfait ! Ferveur 15, objectif 13, maximum 15. » (AC-27)",
+          "content": "`runMatch` in the public interface: the run refused while beats are empty and the match not over, the play-by-play of one entry per beat, the outcome of product.md §2.6 with every missing part, the script kept after the run. Terminal: the outcome shown by itself after the last card, with the strongest moment; `lancer` plays the match again, one line per beat, « Simplement deux ! » at each near fall, the three count and the outcome copy of design.md › Run and › Outcome. REQ-12, REQ-31, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-48 (run), REQ-56, REQ-57; AC-12, AC-19, AC-20, AC-23 to AC-28, AC-39, AC-40, AC-41, AC-50, AC-51.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '1\\nm frappe\\nh frappe\\nh finisher\\nh tombé\\nh frappe\\nh projection\\nh tombé\\nquitter\\n' | pnpm -s play` ends with « Match parfait ! Ferveur 15, objectif 13, maximum 15. » and « Moment le plus fort : temps 7, tombé du héros (ferveur +5). » (AC-50); with `lancer` added before `quitter`, 7 beat lines follow, with « Un… deux… Simplement deux ! » once and « Un… deux… trois ! Le héros gagne. », then the same outcome",
           "status": "todo"
         },
         {

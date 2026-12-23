@@ -8,7 +8,7 @@ by a finished plan line must be named by at least one test (`scripts/harness/req
 
 ## Contracts
 
-- **REQ-01** The game shall offer the contracts "Premier soir", "Le comeback" and "Le méchant gagne"
+- **REQ-01** The game shall offer the contracts "Premier soir", "Le comeback" and "La loi du plus fort"
   with the finish, beats, target, maximum and hand of §2.5. (source: 03-pitch.md §Les six premiers contrats; jalon 1)
 - **REQ-02** When the player picks a contract, the game shall show its winner, finish, beats, hand
   and target. (source: 03-pitch.md §Le joueur; 01-probleme.md §Parcours principal, 1)
@@ -43,14 +43,29 @@ by a finished plan line must be named by at least one test (`scripts/harness/req
 - **REQ-43** If the player takes back a card while the script is empty, then the game shall refuse
   with the reason that the script is empty. (source: review of 2026-12-22)
 - **REQ-44** While the player builds a script, the game shall show each wrestler's condition and
-  stamina, the tension and the copies left in the hand. (source: review of 2026-12-22)
-- **REQ-45** While the player builds a script, the game shall keep the fervour hidden. (source:
-  review of 2026-12-22: the crowd is the surprise of the run)
-- **REQ-46** When the player picks a contract or asks for help, the game shall show one sentence for
-  each move of the hand, with its condition and its effect. (source: 03-pitch.md §Pièges, « Le jargon
-  perd les non-fans »; review of 2026-12-22)
+  stamina, and the tension. (source: review of 2026-12-22; copies left moved to REQ-51, trial of 2026-12-23)
+- **REQ-45** While the player builds a script, the game shall show the fervour beside the target.
+  (source: trial of 2026-12-23, which reverses the review of 2026-12-22: with the fervour hidden, the
+  player could not tell what an action does, nor what the goal is)
+- **REQ-46** When the player asks for help while building a script, the game shall show one sentence
+  for each move of the hand, with its condition and its effect. (source: 03-pitch.md §Pièges, « Le
+  jargon perd les non-fans »; trial of 2026-12-23)
 - **REQ-47** If the player types something the game does not understand, then the game shall say so
   with the list of commands. (source: review of 2026-12-22)
+- **REQ-49** When the game starts, the game shall explain the player's role, the goal, and what
+  stamina, tension, the comeback and fervour are. (source: trial of 2026-12-23)
+- **REQ-50** When the player picks a contract, the game shall show its hint. (source: trial of 2026-12-23)
+- **REQ-51** While the player builds a script, the game shall list every card it would accept, and no
+  other, each with a number, the copies left, and its effect on the opponent, the tension and the
+  fervour. (source: trial of 2026-12-23)
+- **REQ-52** When the player types the number of a listed card, the game shall place that card.
+  (source: trial of 2026-12-23)
+- **REQ-53** When a card is placed, the game shall say in one sentence what happens in the ring and how
+  the tension and the fervour change. (source: trial of 2026-12-23)
+- **REQ-54** When the player asks for the example, the game shall play the commented match of
+  design.md › Example. (source: trial of 2026-12-23)
+- **REQ-55** If no card can be placed while the match is not over and a beat is empty, then the game
+  shall say so and suggest taking cards back. (source: trial of 2026-12-23)
 
 ## Moves
 
@@ -113,8 +128,12 @@ by a finished plan line must be named by at least one test (`scripts/harness/req
 - **REQ-38** When a run is over, the game shall keep the script for the player to change.
   (source: 01-probleme.md §Parcours principal, 5)
 
-- **REQ-48** When a run reaches a near fall, the game shall show « Simplement deux ! ». (source:
-  00-capture.md, the origin of the name; review of 2026-12-22)
+- **REQ-48** When a near fall happens, on a card placed or during a run, the game shall show
+  « Simplement deux ! ». (source: 00-capture.md, the origin of the name; trial of 2026-12-23)
+- **REQ-56** When the card placed ends the match or fills the last beat, the game shall show the
+  outcome of the match without being asked. (source: trial of 2026-12-23)
+- **REQ-57** When the game shows an outcome, it shall name the beat that raised the fervour the most,
+  the earliest one if several are equal, and nothing if none did. (source: trial of 2026-12-23)
 
 ## Solver
 

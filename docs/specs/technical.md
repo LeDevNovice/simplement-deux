@@ -75,11 +75,18 @@ in their own region, and a test per scoring rule proves each one moves the fervo
   startScript(contract: Contract): Draft
   placeCard(draft: Draft, card: Card): Draft | Refusal
   takeBack(draft: Draft, toBeat?: number): Draft | Refusal
-  viewDraft(draft: Draft): DraftView // conditions, staminas, tension, hand left; no fervour
+  viewDraft(draft: Draft): DraftView // conditions, staminas, tension, fervour, hand left
+  listPlayable(draft: Draft): readonly PlayableCard[] // { card, copiesLeft, view: DraftView once placed }
   runMatch(draft: Draft): MatchRun | Refusal // play-by-play and outcome
   ```
 
   `Draft` carries `tag: "draft"`, `MatchRun` carries `tag: "run"`. Beats count from 1.
+  `listPlayable` returns the cards `placeCard` would accept, and derives them from it: no rule is
+  written twice. Villain first, then the hero; moves in the order strike, slam, taunt, finisher,
+  comeback, pin. The terminal words an effect by comparing the view before and after, so the rules
+  stay in `domain/` and any later screen can reuse them. The hint and the example match are text of
+  the terminal: they live in `interface/`, and the example goes through the same public interface with
+  a contract of its own, absent from `listContracts`.
 - Versioning: none in milestone 1, since nothing is stored or shared. A rules version is added with
   saved progress and shared links (source: 03-pitch.md §Contraintes, milestone 3).
 
@@ -117,7 +124,7 @@ in their own region, and a test per scoring rule proves each one moves the fervo
 | Accounts, online leaderboard | Regular players compare their scores |
 | Daily level | A generator produces contracts judged good by hand |
 | Wrestler sound and animation | Game published, and feedback asks for it |
-| Referee bump, low blow, contracts 4 to 6, fervour explanations | Milestone 2, after the go decision of milestone 1 |
+| Referee bump, low blow, contracts 4 to 6 | Milestone 2, after the go decision of milestone 1 |
 | Web page, saved progress, shared link | Milestone 3; cut order if late: shared link first, then saved progress |
 
 (source: 03-pitch.md §No-gos; §Les trois jalons; §Ordre de coupe)

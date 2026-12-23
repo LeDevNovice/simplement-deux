@@ -51,6 +51,9 @@ docs/cadrage/03-pitch.md, unless marked).
 | Solveur | `solver` | Exhaustive search over a contract's scripts |
 | Retirer | `takeBack` | The last card, or every card from a beat |
 | Script en cours | `Draft` | The script, the hand left and the match state while the player builds |
+| Action possible | `PlayableCard` | A card the game would accept now, with the view once placed |
+| Conseil | `hint` | One sentence of advice per contract |
+| Moment le plus fort | `strongestMoment` | The beat that raised the fervour the most |
 
 ## Context map
 
