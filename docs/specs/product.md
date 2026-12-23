@@ -353,6 +353,9 @@ Values computed with the rules of §2 and checked against the cadrage's figures 
 - **AC-71** (REQ-80) Given a device that asks for less motion, when a card is laid, then no animation or transition runs.
 - **AC-72** (REQ-81) When the page is loaded and a match is played, then every request goes to the page's own address.
 
+- **AC-73** (REQ-82) Given "Premier soir" just opened, then the pile H: strike shows ×3; when the player has laid V: strike,
+  H: strike, H: finisher, H: pin, then H: strike shows ×2, and the place of H: finisher is empty.
+
 ## 5. Out of scope
 
 For this version, deliberately absent (source: 03-pitch.md §No-gos):

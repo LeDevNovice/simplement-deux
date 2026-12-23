@@ -188,6 +188,10 @@ REQ-51, REQ-52 and REQ-54 are for the terminal only. (source: 06-jeu-en-boite.md
 - **REQ-72** When a match that ends leaves cards to mend after it, the game shall show the outcome of the match that ended.
   (source: REQ-34 and REQ-62 combined; hypothesis)
 
+- **REQ-82** The game shall write on each pile of the hand how many copies are left when there is more than one,
+  counting the cards before the chosen beat. (source: screenshots of M2.3, 2026-12-23: the thickness of a pile does not
+  tell three copies from two; hypothesis)
+
 ### Around the match
 
 - **REQ-73** When the player asks to see the match again, the game shall go through it beat by beat,

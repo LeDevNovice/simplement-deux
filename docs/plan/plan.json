@@ -156,16 +156,30 @@
         },
         {
           "id": "M2.4",
-          "message": "feat: show the crowd and fit every screen",
-          "content": "The track with its pawn, target and maximum; the flames; stamina tokens and fervour on each card. Then the layout: everything in the window on 1280 × 800 and 390 × 740, nothing sideways at 360, and the whole game with the keyboard. REQ-44, REQ-45, REQ-68, REQ-69, REQ-78, REQ-79; AC-62, AC-69, AC-70. Reference: maquette-4-telephone.png.",
-          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with AC-69 measured at every beat of a full match of each contract, on both sizes, and AC-70 played with the keyboard alone",
+          "message": "feat: show the crowd, the tension and the stamina",
+          "content": "The pawn on the track, stopped on the last place above the maximum; the flames; the stamina tokens and the fervour on each card of the board; the number of copies on each pile of the hand. What they show comes from `viewBoard`. No motion yet. REQ-44, REQ-45, REQ-68, REQ-69, REQ-82; AC-62, AC-73. Reference: maquette-2-plateau.png.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with AC-62 and AC-73, and the seven cards of AC-27 bringing the pawn to 15; the progress note holds a screenshot path for each size, compared with maquette-2-plateau.png and maquette-4-telephone.png",
           "status": "todo"
         },
         {
           "id": "M2.5",
-          "message": "feat: judge the match and mend it",
-          "content": "The outcome by itself, with every missing part and the strongest moment; tap a beat to change its card; cards to mend askew with their first beat named; undo; clear; next contract. REQ-34, REQ-35, REQ-36, REQ-37, REQ-55, REQ-56, REQ-57, REQ-61, REQ-64, REQ-67, REQ-70, REQ-71, REQ-72; AC-54 to AC-58 on the page, AC-61, AC-63. On the page, the refusals of REQ-09 and REQ-10 read « Le match est écrit. Touche une carte du plateau pour la changer. » (design.md › What the host says), in place of the terminal's copy.",
-          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with one test that builds the AC-20 script, lays H: comeback on beat 4 and reads « Match parfait, on ne fera jamais mieux ! », undoes and reads 18; and one that follows AC-55 then AC-56, compared with maquette-3-a-revoir.png in the progress note",
+          "message": "feat: change a card and mend the match",
+          "content": "Tap a beat of the board to change its card; the kept cards stay, those to mend go askew and the host names the first one; the host suggests an earlier beat when nothing can be played; undo; clear the board. The buttons `Annuler` and `Ranger les cartes`. The outcome comes with M2.10. REQ-55, REQ-61, REQ-64, REQ-67, REQ-70, REQ-71; the boards of AC-54 to AC-58, AC-61, AC-63. On the page, the refusals of REQ-09 and REQ-10 read « Le match est écrit. Touche une carte du plateau pour la changer. » (design.md › What the host says), in place of the terminal's copy.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with one test that builds the AC-20 script, lays H: comeback on beat 4, finds the 8 other cards in place and the pawn on 22, then undoes and finds it on 18; and one that follows AC-55 then AC-56, compared with maquette-3-a-revoir.png in the progress note",
+          "status": "todo"
+        },
+        {
+          "id": "M2.10",
+          "message": "feat: judge the match on the page",
+          "content": "The outcome by itself in the host's bubble, with every missing part and the strongest moment; the buttons `Défi suivant` and `Ranger les cartes` in the bubble. `Revoir le match` comes with M2.7. REQ-34, REQ-35, REQ-36, REQ-37, REQ-56, REQ-57, REQ-72; the outcomes of AC-54, AC-56 and AC-58 on the page. design.md › Web page › What the host says, Outcome.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green on both screen sizes, with one test that builds the AC-20 script, lays H: comeback on beat 4 and reads « Match parfait, on ne fera jamais mieux ! » and « temps 4, comeback du héros, +8 »; and one that follows AC-58 and reads « Trop tôt : il fallait finir au temps 7, pas au temps 6. »",
+          "status": "todo"
+        },
+        {
+          "id": "M2.9",
+          "message": "feat: fit every screen and play with the keyboard",
+          "content": "The layout: everything in the window on 1280 × 800 and 390 × 740, nothing sideways at 360; larger cards in the hand on a computer; the host in 14 px on a phone. Then the whole game with the keyboard alone, the focus always visible. REQ-78, REQ-79; AC-69, AC-70. design.md › Web page › Screens (Phone, Computer). Reference: maquette-4-telephone.png.",
+          "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with AC-69 measured at every beat of a full match of each contract, on both sizes, and AC-70 played with the keyboard alone",
           "status": "todo"
         },
         {
