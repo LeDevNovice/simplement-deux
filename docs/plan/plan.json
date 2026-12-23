@@ -89,7 +89,7 @@
           "message": "feat: comment each card and play an example",
           "content": "The commentator's sentence after each card, saying what the crowd does and why (design.md › Commentary), worded from the view before and after, without repeating a rule; « SIMPLEMENT DEUX ! » at a near fall. The commented example offered as `0` in the list (design.md › Example), told with the same sentences and played through the public interface. REQ-48 (card placed), REQ-53, REQ-54; AC-48, AC-49.",
           "verification": "`node scripts/harness/verify.mjs` is green; `printf '0\\n1\\nm frappe\\nquitter\\n' | pnpm -s play` prints the 8 beats of the example, « SIMPLEMENT DEUX ! » once, « Résultat : le héros gagne au temps 8, ferveur 18. À toi ! », then « Le méchant frappe ! Le héros est sonné. Le public gronde : tension 1. »",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M1.6",

@@ -20,10 +20,11 @@ import {
   startScript,
   viewDraft,
 } from "../application/draft.ts";
+import { exampleBeats, exampleContract } from "./example.ts";
 
 const wrestlerText: Record<Wrestler, string> = { hero: "Le héros", villain: "Le méchant" };
 const nameText: Record<Wrestler, string> = { hero: "Héros", villain: "Méchant" };
-const cardsOfText: Record<Wrestler, string> = { hero: "Cartes du héros", villain: "Cartes du méchant" };
+const ofText: Record<Wrestler, string> = { hero: "du héros", villain: "du méchant" };
 const finishText: Record<Finish, string> = { pinfall: "par tombé" };
 const moveText: Record<Move, string> = {
   strike: "frappe",
@@ -108,6 +109,7 @@ function opponentMustBe({ wrestler }: Card, condition: string): string {
 function contractListText(): string[] {
   return [
     "CHOISIS UN MATCH",
+    "  0. Voir un exemple commenté (à regarder en premier)",
     ...listContracts().map(
       ({ name, winner, beats, target }, index) =>
         `  ${index + 1}. ${name} — ${wrestlerText[winner].toLowerCase()} doit gagner en ${beats} temps — objectif ${target}`,
@@ -117,7 +119,7 @@ function contractListText(): string[] {
 
 function handText(hand: Hand, wrestler: Wrestler): string {
   const cards = Object.entries(hand[wrestler]).map(([move, copies]) => `${moveText[move as Move]} ${copies}`);
-  return `${cardsOfText[wrestler]} : ${cards.join(", ")}`;
+  return `Cartes ${ofText[wrestler]} : ${cards.join(", ")}`;
 }
 
 function movesText(contract: Contract): string[] {
@@ -202,6 +204,67 @@ function changeText(name: string, change: number): string[] {
   return [`${name} ${change > 0 ? "+" : "−"}${Math.abs(change)}`];
 }
 
+/** What a card does in the ring, then to the crowd (design.md › Commentary). */
+function commentaryOf(card: Card, before: DraftView, after: DraftView): string {
+  return [ringSentence(card, before, after), ...crowdSentences(card, before, after)].join(" ");
+}
+
+function ringSentence({ wrestler, move }: Card, before: DraftView, after: DraftView): string {
+  const opponent = wrestler === "hero" ? "villain" : "hero";
+  const actor = wrestlerText[wrestler];
+  const other = wrestlerText[opponent];
+  const fervourWon = after.fervour - before.fervour;
+  switch (move) {
+    case "strike":
+      return `${actor} frappe ! ${other} est sonné.`;
+    case "slam":
+      return `${actor} projette ${other.toLowerCase()} au sol !`;
+    case "taunt":
+      return `${actor} provoque la foule, ${other.toLowerCase()} a le temps de se relever.`;
+    case "finisher": {
+      const seenBefore = fervourWon === 0 ? " Déjà vu : la ferveur ne monte pas." : "";
+      return `FINISHER ${ofText[wrestler]} ! ${other} s'écroule.${seenBefore}`;
+    }
+    case "comeback":
+      return `COMEBACK DU HÉROS ! ${before.tension} de tension explosent d'un coup. Ferveur +${fervourWon} !`;
+    case "pin":
+      return after[opponent].condition === "defeated"
+        ? `${actor} tente le tombé. Un… deux… TROIS ! C'est fini, ${actor.toLowerCase()} gagne !`
+        : `${actor} tente le tombé. Un… deux… SIMPLEMENT DEUX ! ${other} se dégage.`;
+  }
+}
+
+/** Nothing when the crowd does not react; the comeback already tells its own effect. */
+function crowdSentences({ move }: Card, before: DraftView, after: DraftView): string[] {
+  if (move === "comeback") return [];
+  const fervourChange = after.fervour - before.fervour;
+  return [
+    ...(after.tension > before.tension ? [`Le public gronde : tension ${after.tension}.`] : []),
+    ...(fervourChange > 0 ? [`Ferveur +${fervourChange}.`] : []),
+    ...(fervourChange < 0 ? [`Le public n'y croit plus : ferveur −${-fervourChange}.`] : []),
+  ];
+}
+
+/** The commented example, played like any script (design.md › Example). */
+function exampleBlocks(): string[][] {
+  const { winner, beats } = exampleContract;
+  const winnerText = wrestlerText[winner].toLowerCase();
+  let draft = startScript(exampleContract);
+  const told = exampleBeats.flatMap(({ card, why }, index) => {
+    const placed = placeCard(draft, card);
+    if (placed.tag === "refused") throw new Error(`example, beat ${index + 1}: ${placed.reason}`);
+    const commentary = commentaryOf(card, viewDraft(draft), viewDraft(placed));
+    draft = placed;
+    return [`  ${index + 1}. ${commentary}`, `     ${why}`];
+  });
+  return [
+    [`EXEMPLE : ${winnerText} doit gagner en ${beats} temps`, ...told],
+    [
+      `Résultat : ${winnerText} gagne au temps ${draft.script.length}, ferveur ${viewDraft(draft).fervour}. À toi !`,
+    ],
+  ];
+}
+
 /** What was typed, without capitals, accents or spaces around. */
 const plain = (typed: string) => typed.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 
@@ -243,6 +306,8 @@ export async function playInTerminal(
       answer(contractListText());
     } else if (command === "a" || command === "aide") {
       answer(...introduction, ...(draft === undefined ? [] : [movesText(draft.contract)]), [commandsText]);
+    } else if (draft === undefined && isNumber(command) && Number(command) === 0) {
+      answer(...exampleBlocks(), contractListText());
     } else if (draft === undefined) {
       const picked = isNumber(command) ? pickContract(Number(command)) : undefined;
       if (picked === undefined) {
@@ -261,8 +326,9 @@ export async function playInTerminal(
       }
       const placed = placeCard(draft, card);
       if (placed.tag === "draft") {
+        const commentary = commentaryOf(card, viewDraft(draft), viewDraft(placed));
         draft = placed;
-        answer(...draftBlocks(draft));
+        answer([commentary], ...draftBlocks(draft));
       } else {
         answer([refusalText[placed.reason](card)]);
       }

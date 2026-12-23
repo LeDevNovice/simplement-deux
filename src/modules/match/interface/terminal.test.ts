@@ -37,6 +37,7 @@ const introduction = [
 
 const contractList = [
   "CHOISIS UN MATCH",
+  "  0. Voir un exemple commenté (à regarder en premier)",
   "  1. Premier soir — le héros doit gagner en 7 temps — objectif 13",
   "  2. Le comeback — le héros doit gagner en 9 temps — objectif 20",
   "  3. La loi du plus fort — le méchant doit gagner en 9 temps — objectif 13",
@@ -209,6 +210,93 @@ describe("terminal", () => {
     ]);
   });
 
+  it.each([
+    ["1", ["m frappe"], "Le méchant frappe ! Le héros est sonné. Le public gronde : tension 1."],
+    ["1", ["h frappe"], "Le héros frappe ! Le méchant est sonné. Ferveur +1."],
+    ["1", ["h frappe", "h projection"], "Le héros projette le méchant au sol ! Ferveur +2."],
+    [
+      "2",
+      ["m frappe", "m projection"],
+      "Le méchant projette le héros au sol ! Le public gronde : tension 2.",
+    ],
+    [
+      "1",
+      ["m frappe", "m provocation"],
+      "Le méchant provoque la foule, le héros a le temps de se relever. Le public gronde : tension 3.",
+    ],
+    ["1", ["h frappe", "h finisher"], "FINISHER du héros ! Le méchant s'écroule. Ferveur +3."],
+    [
+      "3",
+      ["m frappe", "m finisher"],
+      "FINISHER du méchant ! Le héros s'écroule. Le public gronde : tension 2. Ferveur +3.",
+    ],
+  ])("REQ-53 tells what happens in the ring and what the crowd does: contract %s, %j", async (...example) => {
+    const [contract, cards, sentence] = example;
+
+    expect((await play(contract, ...cards)).at(-3)).toEqual([sentence]);
+  });
+
+  it.each([
+    [
+      "2",
+      ["h frappe", "h finisher", "h tombé", "h frappe", "h finisher"],
+      "FINISHER du héros ! Le méchant s'écroule. Déjà vu : la ferveur ne monte pas.",
+    ],
+    [
+      "3",
+      ["m frappe", "m finisher", "m provocation", "m frappe", "m finisher"],
+      "FINISHER du méchant ! Le héros s'écroule. Déjà vu : la ferveur ne monte pas. Le public gronde : tension 6.",
+    ],
+  ])("REQ-53 says that a second finisher wins no fervour: contract %s, %j", async (...example) => {
+    const [contract, cards, sentence] = example;
+
+    expect((await play(contract, ...cards)).at(-3)).toEqual([sentence]);
+  });
+
+  it("REQ-53 leaves the tension out when it is already at its highest", async () => {
+    const cards = ["m frappe", "m provocation", "m frappe", "m provocation", "m frappe"];
+
+    expect((await play("2", ...cards)).at(-3)).toEqual(["Le méchant frappe ! Le héros est sonné."]);
+  });
+
+  it("REQ-53 AC-48 says how much tension a comeback turns into fervour", async () => {
+    const cards = ["m frappe", "m projection", "m provocation", "h comeback"];
+
+    expect((await play("2", ...cards)).at(-3)).toEqual([
+      "COMEBACK DU HÉROS ! 4 de tension explosent d'un coup. Ferveur +8 !",
+    ]);
+  });
+
+  it("REQ-48 REQ-53 cries « SIMPLEMENT DEUX ! » at a near fall", async () => {
+    expect((await play("1", "h frappe", "h projection", "h tombé")).at(-3)).toEqual([
+      "Le héros tente le tombé. Un… deux… SIMPLEMENT DEUX ! Le méchant se dégage. Ferveur +2.",
+    ]);
+  });
+
+  it("REQ-48 REQ-53 says that the crowd no longer believes in a third near fall", async () => {
+    const nearFall = ["m frappe", "m projection", "m tombé"];
+    const cards = [...nearFall, ...nearFall, "h frappe", "h projection", "h tombé"];
+
+    expect((await play("3", ...cards)).at(-2)).toEqual([
+      "Le héros tente le tombé. Un… deux… SIMPLEMENT DEUX ! Le méchant se dégage. Le public n'y croit plus : ferveur −3.",
+    ]);
+  });
+
+  it("REQ-53 announces the winner at a three count", async () => {
+    const cards = ["h frappe", "h projection", "h tombé", "h frappe", "h finisher", "h tombé"];
+
+    expect((await play("1", ...cards)).at(-2)).toEqual([
+      "Le héros tente le tombé. Un… deux… TROIS ! C'est fini, le héros gagne ! Ferveur +4.",
+    ]);
+  });
+
+  it("REQ-53 comments no refused card", async () => {
+    expect(await play("1", "h tombé")).toEqual([
+      ...(await play("1")),
+      ["Impossible : le méchant doit être au sol."],
+    ]);
+  });
+
   it("REQ-55 AC-47 says that nothing can be placed and suggests taking cards back", async () => {
     const strikes = ["h frappe", "m frappe", "h frappe", "m frappe", "h frappe"];
 
@@ -324,8 +412,8 @@ describe("terminal", () => {
   it("REQ-47 AC-38 leaves the script as it was when it does not understand", async () => {
     const printed = await play("1", "m frappe", "bonjour", "h frappe");
 
-    expect(printed.at(-3)).toEqual([notUnderstood]);
-    expect(printed.slice(-2)).toEqual((await play("1", "m frappe", "h frappe")).slice(-2));
+    expect(printed.at(-4)).toEqual([notUnderstood]);
+    expect(printed.slice(-3)).toEqual((await play("1", "m frappe", "h frappe")).slice(-3));
   });
 
   it.each(["m", "frappe", "x frappe", "m bonjour", "m frappe frappe", "m fr^appe"])(
@@ -343,12 +431,40 @@ describe("terminal", () => {
     expect(await play("1", "2")).toEqual(await play("1", "h frappe"));
   });
 
-  it.each(["0", "4"])(
-    "REQ-01 REQ-47 asks for a number of the list when %s names no contract",
-    async (typed) => {
-      expect(await play(typed)).toEqual([...start, [notListed]]);
-    },
-  );
+  it("REQ-01 REQ-47 asks for a number of the list when 4 names no contract", async () => {
+    expect(await play("4")).toEqual([...start, [notListed]]);
+  });
+
+  it("REQ-48 REQ-54 AC-49 tells the example beat by beat, then lists the contracts", async () => {
+    expect(await play("0")).toEqual([
+      ...start,
+      [
+        "EXEMPLE : le héros doit gagner en 8 temps",
+        "  1. Le méchant frappe ! Le héros est sonné. Le public gronde : tension 1.",
+        "     On commence par faire souffrir le héros.",
+        "  2. Le méchant provoque la foule, le héros a le temps de se relever. Le public gronde : tension 3.",
+        "     Le méchant nargue le public : l'envie de revanche monte.",
+        "  3. COMEBACK DU HÉROS ! 3 de tension explosent d'un coup. Ferveur +6 !",
+        "     C'est le moment ! La tension se transforme en ferveur.",
+        "  4. Le héros projette le méchant au sol ! Ferveur +2.",
+        "     On enchaîne tant que le méchant est sonné.",
+        "  5. Le héros tente le tombé. Un… deux… SIMPLEMENT DEUX ! Le méchant se dégage. Ferveur +3.",
+        "     Il lui reste du souffle : il se dégage. Le public y a cru, ça rapporte.",
+        "  6. Le héros frappe ! Le méchant est sonné. Ferveur +1.",
+        "     On repart à l'attaque.",
+        "  7. Le héros projette le méchant au sol ! Ferveur +2.",
+        "     Plus de souffle : le méchant est à 0.",
+        "  8. Le héros tente le tombé. Un… deux… TROIS ! C'est fini, le héros gagne ! Ferveur +4.",
+        "     Cette fois, il ne peut plus se dégager.",
+      ],
+      ["Résultat : le héros gagne au temps 8, ferveur 18. À toi !"],
+      contractList,
+    ]);
+  });
+
+  it("REQ-01 REQ-54 picks a contract as usual after the example", async () => {
+    expect((await play("0", "1")).slice(-3)).toEqual((await play("1")).slice(-3));
+  });
 
   it.each(["", "  "])("REQ-47 ignores the empty line %j", async (typed) => {
     expect(await play(typed)).toEqual(start);

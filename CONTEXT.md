@@ -53,6 +53,8 @@ docs/cadrage/03-pitch.md, unless marked).
 | Script en cours | `Draft` | The script, the hand left and the match state while the player builds |
 | Action possible | `PlayableCard` | A card the game would accept now, with the view once placed |
 | Conseil | `hint` | One sentence of advice per contract |
+| Commentaire | `commentary` | What a card does in the ring, then to the crowd |
+| Exemple commenté | `example` | A match with its own contract, told beat by beat, absent from the list |
 | Moment le plus fort | `strongestMoment` | The beat that raised the fervour the most |
 
 ## Context map
