@@ -15,7 +15,15 @@ export function Hand({ table, onTap }: HandProps) {
   const { draft } = table.board;
   const left = copiesLeft(table);
   return (
-    <section className="hand" aria-label="Cartes en main">
+    <section
+      className="hand"
+      aria-label="Cartes en main"
+      style={
+        {
+          "--piles": wrestlers.flatMap((wrestler) => Object.keys(draft.contract.hand[wrestler])).length,
+        } as CSSProperties
+      }
+    >
       {wrestlers.map((wrestler) => (
         <div key={wrestler}>
           {(Object.keys(draft.contract.hand[wrestler]) as Move[]).map((move) => (

@@ -12,9 +12,9 @@ import { CardFace } from "./card.tsx";
 import { Hand } from "./hand.tsx";
 import { hostText, opponentOf, outcomeText } from "./host.ts";
 import { nextContract, reduceTable, startTable, type TableState } from "./table-state.ts";
-import { contractText, moveText, nameText, wrestlerText } from "./text.ts";
+import { conditionText, contractText, moveText, nameText, wrestlerText } from "./text.ts";
 
-/** The table behind the lid: the contracts and `Annuler`, the goal, the track, the board, the host and the hand (REQ-60). */
+/** The table behind the lid: the contracts, `Annuler` and the goal, the track, the board, the host and the hand (REQ-60). */
 export function Table({ firstContract }: { readonly firstContract: Contract }) {
   const [table, dispatch] = useReducer(reduceTable, firstContract, startTable);
   const { contract } = table.board.draft;
@@ -38,18 +38,20 @@ export function Table({ firstContract }: { readonly firstContract: Contract }) {
             </button>
           ))}
         </nav>
-        <button
-          type="button"
-          className="tool"
-          disabled={table.previous === undefined}
-          onClick={() => dispatch({ type: "undo" })}
-        >
-          Annuler
-        </button>
-      </div>
-      <div className="goal">
-        <h1>{`${wrestlerText[winner]} doit gagner au temps ${beats}. Amène le pion jusqu'à ${target} !`}</h1>
-        <Flames tension={tension} />
+        <div className="tools">
+          <button
+            type="button"
+            className="tool"
+            disabled={table.previous === undefined}
+            onClick={() => dispatch({ type: "undo" })}
+          >
+            Annuler
+          </button>
+        </div>
+        <div className="goal">
+          <h1>{`${wrestlerText[winner]} doit gagner au temps ${beats}. Amène le pion jusqu'à ${target} !`}</h1>
+          <Flames tension={tension} />
+        </div>
       </div>
       <Track contract={contract} fervour={fervour} />
       <BoardPlaces table={table} view={view} onChoose={(beat) => dispatch({ type: "choose", beat })} />
@@ -101,7 +103,8 @@ function BoardPlaces({ table: { board, chosenBeat }, view, onChoose }: BoardPlac
 
 type PlaceProps = { readonly beat: number; readonly lastBeat: number; readonly view: BoardView };
 
-/** A card of the match, a card to mend (REQ-64), or the number of an empty beat. */
+/** A card of the match, named with the condition and the stamina of both wrestlers after it (REQ-44), a card to mend
+ * (REQ-64), or the number of an empty beat. */
 function Place({ beat, lastBeat, view: { beats, toMend, mendReason } }: PlaceProps) {
   const laid = beats[beat - 1];
   const cardName = (card: Card) =>
@@ -127,7 +130,10 @@ function Place({ beat, lastBeat, view: { beats, toMend, mendReason } }: PlacePro
   const { card, view: after, gain } = laid;
   const name = [
     cardName(card),
-    `souffle héros ${after.hero.stamina}, méchant ${after.villain.stamina}`,
+    ...wrestlers.map(
+      (wrestler) =>
+        `${nameText[wrestler].toLowerCase()} ${conditionText[after[wrestler].condition]}, souffle ${after[wrestler].stamina}`,
+    ),
     ...(gain === 0 ? [] : [`ferveur ${gainText(gain)}`]),
   ].join(" ; ");
   return (
@@ -139,6 +145,8 @@ function Place({ beat, lastBeat, view: { beats, toMend, mendReason } }: PlacePro
     </span>
   );
 }
+
+const wrestlers = ["hero", "villain"] as const;
 
 /** The first card to mend, the next ones, or all of them once the match is over (design.md › Card on the board); the
  * accessible name says the state in full. */

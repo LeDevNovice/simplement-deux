@@ -92,15 +92,35 @@ small {
 
 .table {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   width: min(1152px, 100% - 28px);
   margin: 10px auto;
 }
 
+/* The contracts and the tools on one line, the goal under them (maquette-5-bloquee.png). */
 .top {
   display: grid;
+  grid-template-areas:
+    "contracts tools"
+    "goal goal";
   grid-template-columns: 1fr auto;
   gap: 8px;
+}
+
+.contracts {
+  grid-area: contracts;
+}
+
+.tools {
+  display: flex;
+  grid-area: tools;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.goal {
+  grid-area: goal;
 }
 
 /* Annuler and Ranger les cartes: paper buttons (maquette-3-a-revoir.png). */
@@ -147,8 +167,6 @@ small {
   align-items: center;
   justify-content: space-between;
   gap: 0 14px;
-  width: min(1152px, 100% - 28px);
-  margin: 10px auto;
 }
 
 .goal h1,
@@ -188,7 +206,7 @@ small {
 
 .track {
   display: grid;
-  margin-top: 22px;
+  margin-top: 20px;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 2px;
@@ -412,6 +430,12 @@ small {
   color: var(--ink);
 }
 
+/* One row of piles on a computer, each as wide as the row allows, 130 px at most (design.md › Screens, Computer). */
+.hand {
+  --wide: min(130px, (100cqi - 24px - (var(--piles) - 2) * 8px) / var(--piles));
+  container-type: inline-size;
+}
+
 .hand,
 .hand div {
   display: flex;
@@ -426,8 +450,8 @@ small {
 
 .hand button {
   position: relative;
-  width: 104px;
-  height: 146px;
+  width: var(--wide);
+  height: calc(var(--wide) * 1.4);
   padding: 0;
   border-radius: 12px;
   background: none;
@@ -520,13 +544,38 @@ small {
     font-size: 14px;
   }
 
-  .table h1 {
-    font-size: 17px;
+  .table {
+    gap: 8px;
+    width: calc(100% - 20px);
+    margin-top: 8px;
   }
 
+  /* The contracts alone, then the tools right of the goal (maquette-6-bloquee-telephone.png); the tools wrap under one
+     another rather than narrow the goal. */
+  .top {
+    grid-template-areas:
+      "contracts contracts"
+      "goal tools";
+  }
+
+  .tools {
+    max-width: 150px;
+  }
+
+  .tool {
+    height: 44px;
+    padding: 6px 12px;
+    font-size: 16px;
+  }
+
+  .table h1 {
+    font-size: 16px;
+  }
+
+  /* Just the room of the pawn's head above the track. */
   .track {
     gap: 1px;
-    margin-top: 22px;
+    margin-top: 14px;
     font-size: 13px;
   }
 
@@ -536,22 +585,22 @@ small {
   }
 
   .board li {
-    height: 84px;
+    height: 80px;
     font-size: 24px;
   }
 
   .host {
-    grid-template-columns: 40px 1fr;
-    gap: 6px;
+    grid-template-columns: 32px 1fr;
+    gap: 4px;
   }
 
   .bubble {
-    padding: 8px;
+    padding: 6px;
   }
 
   .host p {
     flex-basis: 220px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .card {
@@ -584,6 +633,10 @@ small {
   .gain {
     right: 3px;
     bottom: 22px;
+  }
+
+  .hand {
+    row-gap: 6px;
   }
 
   .hand div {

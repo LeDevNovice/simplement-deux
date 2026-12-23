@@ -119,11 +119,13 @@ test("REQ-44 REQ-69 the empty board has the pawn on 0 and no flame lit", async (
   await expect(flames(page).locator(".lit")).toHaveCount(0);
 });
 
-test("REQ-45 REQ-68 REQ-69 AC-62 a card shows the stamina and the fervour of its beat", async ({ page }) => {
+test("REQ-44 REQ-45 REQ-68 REQ-69 AC-62 a card shows the stamina and the fervour of its beat", async ({
+  page,
+}) => {
   await tap(page, "Méchant, frappe", "Héros, frappe", "Héros, finisher", "Héros, tombé");
   const third = board(page).getByRole("listitem").nth(2);
   await expect(third.getByRole("img")).toHaveAccessibleName(
-    "Temps 3 : héros, finisher ; souffle héros 5, méchant 2 ; ferveur +3",
+    "Temps 3 : héros, finisher ; héros debout, souffle 5 ; méchant au sol, souffle 2 ; ferveur +3",
   );
   await expect(third.locator(".token.hero")).toHaveText("5");
   await expect(third.locator(".token.villain")).toHaveText("2");
@@ -134,11 +136,11 @@ test("REQ-45 REQ-68 REQ-69 AC-62 a card shows the stamina and the fervour of its
   await expect(flames(page).locator(".lit")).toHaveCount(1);
 });
 
-test("REQ-68 a beat that does not change the fervour shows no gain", async ({ page }) => {
+test("REQ-44 REQ-68 a beat that does not change the fervour shows no gain", async ({ page }) => {
   await tap(page, "Méchant, frappe");
   const first = board(page).getByRole("listitem").first();
   await expect(first.getByRole("img")).toHaveAccessibleName(
-    "Temps 1 : méchant, frappe ; souffle héros 5, méchant 6",
+    "Temps 1 : méchant, frappe ; héros sonné, souffle 5 ; méchant debout, souffle 6",
   );
   await expect(first.locator(".gain")).toHaveCount(0);
 });

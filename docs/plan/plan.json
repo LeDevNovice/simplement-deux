@@ -187,7 +187,7 @@
           "message": "feat: fit every screen and play with the keyboard",
           "content": "The layout: everything in the window on 1280 × 800 and 390 × 740, nothing sideways at 360; larger cards in the hand on a computer; the host in 14 px on a phone. Then the whole game with the keyboard alone, the focus always visible. REQ-78, REQ-79; AC-69, AC-70. design.md › Web page › Screens (Phone, Computer). Reference: maquette-4-telephone.png. The accessible name of each card of the match also says the condition of both wrestlers after it, in the words of the terminal (REQ-44). On a phone, `Annuler` and `Ranger les cartes` take no more room than their text needs, 44 px high.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm e2e` is green, with AC-69 measured at every beat of a full match of each contract, on both sizes, and AC-70 played with the keyboard alone",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M2.6",

@@ -1,9 +1,17 @@
-import type { Move, Wrestler } from "../modules/match/index.ts";
+import type { MatchView, Move, Wrestler } from "../modules/match/index.ts";
 
 export const wrestlerText: Record<Wrestler, string> = { hero: "Le héros", villain: "Le méchant" };
 /** Whose move it is, after its name: "comeback du héros". */
 export const ofText: Record<Wrestler, string> = { hero: "du héros", villain: "du méchant" };
 export const nameText: Record<Wrestler, string> = { hero: "Héros", villain: "Méchant" };
+
+/** A wrestler's condition, in the words of the terminal (REQ-44). */
+export const conditionText: Record<MatchView[Wrestler]["condition"], string> = {
+  standing: "debout",
+  dazed: "sonné",
+  down: "au sol",
+  defeated: "battu",
+};
 
 export const moveText: Record<Move, string> = {
   strike: "frappe",
