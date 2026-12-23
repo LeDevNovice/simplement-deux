@@ -56,7 +56,7 @@ const firstNightMoves = [
 ];
 
 const commands =
-  "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », a (aide), c (contrats), q (quitter).";
+  "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », r (retirer la dernière carte) ou « r 4 » (retirer tout depuis le temps 4), a (aide), c (contrats), q (quitter).";
 const notListed = "Tape un numéro de la liste.";
 const notUnderstood = `Je n'ai pas compris. ${commands}`;
 
@@ -492,5 +492,59 @@ describe("terminal", () => {
 
   it("REQ-47 AC-38 answers the same once a contract is picked", async () => {
     expect((await play("1", "bonjour")).at(-1)).toEqual([notUnderstood]);
+  });
+
+  it.each(["r", "retirer", "R", " Retirer "])(
+    "REQ-11 REQ-44 AC-11 shows the ring and the choices as they were before the last card, on %j",
+    async (typed) => {
+      const before = await play("2", "m frappe");
+
+      expect((await play("2", "m frappe", "m projection", typed)).slice(-2)).toEqual(before.slice(-2));
+      expect(before.slice(-2).flat()).toEqual(
+        expect.arrayContaining([
+          "  Héros    █████░  souffle 5  sonné",
+          "  Tension  █░░░░░  1",
+          expect.stringMatching(/méchant : projection .*\[reste 2\]$/),
+        ]),
+      );
+    },
+  );
+
+  it.each(["r 2", "retirer 2", "r  2"])(
+    "REQ-11 AC-35 takes back every card from beat 2 on %j",
+    async (typed) => {
+      const cards = ["m frappe", "m projection", "m provocation", "h comeback"];
+
+      expect((await play("2", ...cards, typed)).slice(-2)).toEqual((await play("2", "m frappe")).slice(-2));
+    },
+  );
+
+  it("REQ-11 prints no commentary for a card taken back", async () => {
+    const placed = await play("2", "m frappe");
+
+    expect(await play("2", "m frappe", "r")).toEqual([...placed, ...(await play("2")).slice(-2)]);
+  });
+
+  it("REQ-11 leaves the script as it is from a beat with no card yet", async () => {
+    const placed = await play("2", "m frappe");
+
+    expect(await play("2", "m frappe", "r 8")).toEqual([...placed, ...placed.slice(-2)]);
+  });
+
+  it.each(["r", "r 1"])("REQ-43 AC-34 refuses %s on an empty script", async (typed) => {
+    expect(await play("2", typed)).toEqual([...(await play("2")), ["Le script est vide."]]);
+  });
+
+  it.each(["r 0", "r x", "r 1 2", "r1", "r -1", "retirer tout"])(
+    "REQ-47 does not understand %j and leaves the script as it was",
+    async (typed) => {
+      const placed = await play("2", "m frappe");
+
+      expect(await play("2", "m frappe", typed)).toEqual([...placed, [notUnderstood]]);
+    },
+  );
+
+  it("REQ-47 does not understand r before a contract is picked", async () => {
+    expect(await play("r")).toEqual([...start, [notUnderstood]]);
   });
 });

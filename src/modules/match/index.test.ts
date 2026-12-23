@@ -7,6 +7,7 @@ import {
   listPlayable,
   placeCard,
   startScript,
+  takeBack,
   viewDraft,
 } from "./index.ts";
 
@@ -229,5 +230,54 @@ describe("build a script", () => {
       tag: "refused",
       reason: "opponentNotStanding",
     });
+  });
+});
+
+/** The draft once taken back, which must be accepted. */
+function takenBack(draft: Draft, toBeat?: number): Draft {
+  const result = takeBack(draft, toBeat);
+  if (result.tag === "refused") throw new Error(result.reason);
+  return result;
+}
+
+describe("take back cards", () => {
+  /** The AC-17 script of "Le comeback", with its comeback placed. */
+  const comebackPlaced = [villain("strike"), villain("slam"), villain("taunt"), hero("comeback")];
+
+  it("REQ-11 AC-11 takes back the last card without a beat", () => {
+    const draft = takenBack(aDraft("Le comeback", villain("strike"), villain("slam")));
+    expect(draft.script).toEqual([villain("strike")]);
+    expect(viewDraft(draft)).toMatchObject({
+      hero: { condition: "dazed", stamina: 5 },
+      hand: { villain: { slam: 2 } },
+    });
+  });
+
+  it("REQ-11 AC-35 takes back every card from the given beat", () => {
+    const draft = takenBack(aDraft("Le comeback", ...comebackPlaced), 2);
+    expect(draft.script).toEqual([villain("strike")]);
+    expect(viewDraft(draft)).toMatchObject({
+      tension: 1,
+      hand: { villain: { slam: 2, taunt: 2 }, hero: { comeback: 2 } },
+    });
+  });
+
+  it("REQ-11 takes back the whole script from beat 1", () => {
+    expect(takenBack(aDraft("Le comeback", ...comebackPlaced), 1)).toEqual(aDraft("Le comeback"));
+  });
+
+  it("REQ-11 leaves the script as it is from a beat with no card yet", () => {
+    const draft = aDraft("Le comeback", ...comebackPlaced);
+    expect(takenBack(draft, 5)).toEqual(draft);
+  });
+
+  it("REQ-11 opens the match again when the three count is taken back", () => {
+    const cards = [hero("strike"), hero("finisher"), hero("pin"), hero("strike"), hero("slam")];
+    const over = aDraft("Premier soir", ...cards, hero("pin"));
+    expect(placeCard(takenBack(over), hero("taunt"))).toMatchObject({ tag: "draft" });
+  });
+
+  it.each([undefined, 1, 2])("REQ-43 AC-34 refuses to take back from an empty script, beat %s", (toBeat) => {
+    expect(takeBack(aDraft("Le comeback"), toBeat)).toEqual({ tag: "refused", reason: "scriptEmpty" });
   });
 });

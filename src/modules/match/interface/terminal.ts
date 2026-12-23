@@ -18,6 +18,7 @@ import {
   listPlayable,
   placeCard,
   startScript,
+  takeBack,
   viewDraft,
 } from "../application/draft.ts";
 import { exampleBeats, exampleContract } from "./example.ts";
@@ -58,7 +59,7 @@ const moveSentences: Record<Move, string> = {
   pin: "Tombé : si l'autre est au sol. À 0 souffle, c'est fini. Sinon il se dégage et reprend 1 souffle.",
 };
 /** Why a card is refused (design.md › Refusals). */
-const refusalText: Record<Reason, (card: Card) => string> = {
+const refusalText = {
   matchOver: () => "Le match est déjà fini.",
   everyBeatFilled: () => "Tous les temps sont remplis. Lance le match, ou retire une carte.",
   wrestlerDown: ({ wrestler }) => `${wrestlerText[wrestler]} est au sol : il ne peut rien faire.`,
@@ -71,9 +72,10 @@ const refusalText: Record<Reason, (card: Card) => string> = {
   opponentNotDazedOrDown: (card) => opponentMustBe(card, "sonné ou au sol"),
   opponentNotDown: (card) => opponentMustBe(card, "au sol"),
   tensionBelow3: () => "Impossible : il faut au moins 3 de tension.",
-};
+  scriptEmpty: () => "Le script est vide.",
+} satisfies Record<Reason, (card: Card) => string>;
 const commandsText =
-  "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », a (aide), c (contrats), q (quitter).";
+  "Commandes : un numéro de la liste, m (méchant) ou h (héros) suivi d'une action comme « m frappe », r (retirer la dernière carte) ou « r 4 » (retirer tout depuis le temps 4), a (aide), c (contrats), q (quitter).";
 const notUnderstoodText = `Je n'ai pas compris. ${commandsText}`;
 const notListedText = "Tape un numéro de la liste.";
 const afterMoves =
@@ -279,6 +281,9 @@ function readCard(command: string): Card | undefined {
   return { wrestler, move };
 }
 
+/** `r` or `retirer`, then the beat to take back to, if any; beats count from 1. */
+const takeBackCommand = /^(?:r|retirer)(?:\s+([1-9]\d*))?$/;
+
 /** Plays the game on `input`, one typed line at a time, until `quitter` or the end of the input. */
 export async function playInTerminal(
   input: NodeJS.ReadableStream,
@@ -317,6 +322,15 @@ export async function playInTerminal(
       } else {
         draft = startScript(picked);
         answer(contractText(picked), ...draftBlocks(draft));
+      }
+    } else if (takeBackCommand.test(command)) {
+      const beat = takeBackCommand.exec(command)?.[1];
+      const takenBack = takeBack(draft, beat === undefined ? undefined : Number(beat));
+      if (takenBack.tag === "draft") {
+        draft = takenBack;
+        answer(...draftBlocks(draft));
+      } else {
+        answer([refusalText.scriptEmpty()]);
       }
     } else {
       const card = isNumber(command) ? listPlayable(draft)[Number(command) - 1]?.card : readCard(command);

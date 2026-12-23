@@ -35,7 +35,7 @@ export type PlayableCard = {
   readonly view: DraftView;
 };
 
-/** Why a card is refused; for REQ-05, the condition of the move that does not hold. */
+/** Why a card, or taking one back, is refused; for REQ-05, the condition of the move that does not hold. */
 export type Reason =
   | "matchOver"
   | "everyBeatFilled"
@@ -46,7 +46,8 @@ export type Reason =
   | "opponentNotDazed"
   | "opponentNotDazedOrDown"
   | "opponentNotDown"
-  | "tensionBelow3";
+  | "tensionBelow3"
+  | "scriptEmpty";
 
 export type Refusal = { readonly tag: "refused"; readonly reason: Reason };
 
@@ -58,6 +59,12 @@ export function placeCard(draft: Draft, card: Card): Draft | Refusal {
   const reason = refusalReason(draft, card);
   if (reason !== undefined) return { tag: "refused", reason };
   return { ...draft, script: [...draft.script, card] };
+}
+
+/** The draft before `toBeat`, counting from 1; without it, before the last card. */
+export function takeBack(draft: Draft, toBeat = draft.script.length): Draft | Refusal {
+  if (draft.script.length === 0) return { tag: "refused", reason: "scriptEmpty" };
+  return { ...draft, script: draft.script.filter((_, index) => index + 1 < toBeat) };
 }
 
 export function viewDraft(draft: Draft): DraftView {

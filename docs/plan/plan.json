@@ -96,7 +96,7 @@
           "message": "feat: take back cards in the terminal",
           "content": "`takeBack` in the public interface (technical.md §4): without a beat, the last card; with a beat, every card from it; script, hand and match state restored as they were before that beat; refused on an empty script. Terminal command `retirer [n]`, or `r [n]`, and the view after a card taken back (design.md › Screens), the refusal copy « Le script est vide. ». REQ-11, REQ-43, REQ-44 (after a take-back); AC-11, AC-34, AC-35.",
           "verification": "`node scripts/harness/verify.mjs` is green; `pnpm mutate` stays above the break threshold (80); `printf '2\\nm frappe\\nm projection\\nretirer\\nr 1\\nr\\nquitter\\n' | pnpm -s play` shows, after `retirer`, the hero « souffle 5 », « sonné », the tension at 1 and the choice « méchant : projection » with « [reste 2] »; after `r 1`, « TEMPS 1 SUR 9 »; after the last `r`, « Le script est vide. »",
-          "status": "todo"
+          "status": "done"
         },
         {
           "id": "M1.7",
