@@ -101,7 +101,7 @@ TEMPS 2 SUR 7 — que se passe-t-il ?
 | Strike | {W} frappe ! {O} est sonné. |
 | Slam | {W} projette {O} au sol ! |
 | Taunt | {W} provoque la foule, {O} a le temps de se relever. |
-| Finisher | FINISHER {du héros / du méchant} ! {O} s'écroule. The second one of the same wrestler adds: Déjà vu : aucun effet sur le public. |
+| Finisher | FINISHER {du héros / du méchant} ! {O} s'écroule. The second one of the same wrestler adds: Déjà vu : la ferveur ne monte pas. |
 | Comeback | COMEBACK DU HÉROS ! {t} de tension explosent d'un coup. Ferveur +{f} ! |
 | Pin, near fall | {W} tente le tombé. Un… deux… SIMPLEMENT DEUX ! {O} se dégage. |
 | Pin, three count | {W} tente le tombé. Un… deux… TROIS ! C'est fini, {W} gagne ! |
