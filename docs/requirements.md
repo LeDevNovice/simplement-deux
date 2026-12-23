@@ -39,7 +39,7 @@ by a finished plan line must be named by at least one test (`scripts/harness/req
   shall refuse the run with the reason that beats are empty. (source: 03-pitch.md §Le joueur, « Au lancement »)
 
 - **REQ-42** When a card breaks more than one rule, the game shall give the reason of the first
-  rule broken in this order: REQ-09, REQ-10, REQ-06, REQ-07, REQ-08, REQ-05. (source: review of 2026-12-22)
+  rule broken in this order: REQ-09, REQ-10, REQ-06, REQ-07, REQ-08, REQ-05; within REQ-05, the opponent before the tension. (source: review of 2026-12-22)
 - **REQ-43** If the player takes back a card while the script is empty, then the game shall refuse
   with the reason that the script is empty. (source: review of 2026-12-22)
 - **REQ-44** While the player builds a script, the game shall show each wrestler's condition and

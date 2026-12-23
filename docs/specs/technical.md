@@ -60,7 +60,7 @@ in their own region, and a test per scoring rule proves each one moves the fervo
 - **Card**: `{ wrestler: "hero" | "villain", move }`. **Script**: ordered list of cards, at most the
   contract's beats.
 - **Refusal**: a tagged value `{ tag: "refused", reason }`, part of the function's type, never an
-  exception (src/AGENTS.md › Conventions). `reason` is a closed union, one per REQ-05 to REQ-10,
+  exception (src/AGENTS.md › Conventions). `reason` is a closed union, one per unmet condition of REQ-05, one per REQ-06 to REQ-10,
   REQ-12 and REQ-43; the terminal adapter turns it into French.
 - **Play-by-play**: one entry per beat played: card, both conditions and staminas, tension, fervour.
 - **Outcome**: `fulfilled` (with fervour, target reached, perfect match) or `failed` (with every
